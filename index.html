@@ -123,11 +123,11 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 <script type="module">
 {
 const FR = [
-  {id:'ax4124su', marca:'Armani Exchange', n:'AX4124SU', d:'Acetato verde fosco, lente espelhada rosé. Cor 8301/6H, tamanho 56□19 145.', p:'Consulte', src:'ax4124su.png', ax:.499, ay:.495, wf:1.0},
+  {id:'ax4124su', marca:'Armani Exchange', n:'AX4124SU', d:'Acetato verde fosco, lente espelhada rosé. Cor 8301/6H, tamanho 56□19 145.', p:'Consulte', src:'ax4124su.png', ax:.499, ay:.495, wf:1.0, mm:143, haste:{src:'ax4124su-haste.png', hy:.243, mm:145}},
 ];
 const $ = i => document.getElementById(i);
 const imgs = {};
-FR.forEach(f => { const im = new Image(); im.src = f.src; imgs[f.id] = im; });
+FR.forEach(f => { const im = new Image(); im.src = f.src; imgs[f.id] = im; if (f.haste) { const h = new Image(); h.src = f.haste.src; imgs[f.id+'_h'] = h; } });
 let cur = FR[0];
 const pic = (f, cls='') => `<img class="${cls}" src="${f.src}" alt="${f.marca} ${f.n}">`;
 
@@ -197,12 +197,35 @@ function loop(){
     if (f) {
       const a = P(f[33],w,h), b = P(f[133],w,h), c = P(f[362],w,h), d = P(f[263],w,h);
       const tl = P(f[127],w,h), tr = P(f[356],w,h);
-      const n = { x:(a.x+b.x+c.x+d.x)/4, y:(a.y+b.y+c.y+d.y)/4, w:Math.hypot(tr.x-tl.x, tr.y-tl.y)*1.02, r:Math.atan2(d.y-a.y, d.x-a.x) };
+      const e1 = P(f[234],w,h), e2 = P(f[454],w,h);
+      const n = { x:(a.x+b.x+c.x+d.x)/4, y:(a.y+b.y+c.y+d.y)/4, w:Math.hypot(tr.x-tl.x, tr.y-tl.y)*1.02, r:Math.atan2(d.y-a.y, d.x-a.x),
+        e1x:e1.x, e1y:e1.y, e2x:e2.x, e2y:e2.y, dz:f[234].z - f[454].z };
       if (!sm) sm = n; else for (const k in n) sm[k] += (n[k]-sm[k]) * .55;
     } else sm = null;
   }
   if (sm) {
     const im = imgs[cur.id], gw = sm.w * cur.wf, gh = gw * im.naturalHeight / im.naturalWidth;
+    const hs = imgs[cur.id+'_h'];
+    if (cur.haste && hs && hs.complete && hs.naturalWidth) {
+      const cs = Math.cos(sm.r), sn = Math.sin(sm.r);
+      const toScr = (px, py) => ({ x: sm.x + px*cs - py*sn, y: sm.y + px*sn + py*cs });
+      const hy = gh*.22 - gh*cur.ay;
+      const hinges = [toScr(-gw*cur.ax + gw*.015, hy), toScr(gw*(1-cur.ax) - gw*.015, hy)];
+      const ears = [{x:sm.e1x,y:sm.e1y,z:sm.dz}, {x:sm.e2x,y:sm.e2y,z:-sm.dz}];
+      if (ears[0].x > ears[1].x) ears.reverse();
+      if (hinges[0].x > hinges[1].x) hinges.reverse();
+      const th = hs.naturalHeight * (gw / cur.mm) / (hs.naturalWidth / cur.haste.mm);
+      for (let i = 0; i < 2; i++) {
+        if (ears[i].z > .025) continue;
+        const H0 = hinges[i], E = ears[i], vx = E.x - H0.x, vy = E.y - H0.y, len = Math.hypot(vx, vy);
+        if (len < 4) continue;
+        ctx.save();
+        ctx.translate(H0.x, H0.y); ctx.rotate(Math.atan2(vy, vx));
+        if (vx < 0) ctx.scale(1, -1);
+        ctx.drawImage(hs, 0, -th*cur.haste.hy, len, th);
+        ctx.restore();
+      }
+    }
     ctx.translate(sm.x, sm.y); ctx.rotate(sm.r);
     if (im.complete && im.naturalWidth) ctx.drawImage(im, -gw*cur.ax, -gh*cur.ay, gw, gh);
   }
