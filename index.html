@@ -123,7 +123,7 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 <script type="module">
 {
 const FR = [
-  {id:'ax4124su', marca:'Armani Exchange', n:'AX4124SU', d:'Acetato verde fosco, lente espelhada rosé. Cor 8301/6H, tamanho 56□19 145.', p:'Consulte', src:'ax4124su.png', ax:.499, ay:.495, wf:1.0, mm:143, haste:{src:'ax4124su-haste.png', hy:.243, mm:145}},
+  {id:'ax4124su', marca:'Armani Exchange', n:'AX4124SU', d:'Acetato verde fosco, lente espelhada rosé. Cor 8301/6H, tamanho 56□19 145.', p:'Consulte', src:'ax4124su.png', ax:.499, ay:.495, wf:1.10, dy:-.011, mm:143, haste:{src:'ax4124su-haste.png', hy:.243, mm:145}},
 ];
 const $ = i => document.getElementById(i);
 const imgs = {};
@@ -182,7 +182,16 @@ function stop(){
   $('ov').hidden = false; $('bar').hidden = true;
 }
 
-const P = (a, w, h) => ({ x:a.x*w, y:a.y*h });
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], len3=a=>Math.hypot(a[0],a[1],a[2]), nrm=a=>mul(a,1/(len3(a)||1));
+function pose(f, w, h){
+  const v = i => [f[i].x*w, f[i].y*h, f[i].z*w];
+  const C = mul([33,133,362,263].map(v).reduce(add), .25);
+  let R = sub(v(263), v(33)); const Dd = sub(v(152), v(10));
+  let F = nrm(cross(R, Dd)); if (F[2] > 0) F = mul(F, -1);
+  R = nrm(R); const D = nrm(cross(R, F));
+  return { C, R, D, F, wpx: len3(sub(v(356), v(127))) * 1.02 };
+}
 function loop(){
   raf = requestAnimationFrame(loop);
   if (!stream || vid.readyState < 2) return;
@@ -192,43 +201,41 @@ function loop(){
   const t = performance.now();
   if (t !== lastT) {
     lastT = t;
-    const r = lm.detectForVideo(vid, t);
-    const f = r.faceLandmarks?.[0];
+    const f = lm.detectForVideo(vid, t).faceLandmarks?.[0];
     if (f) {
-      const a = P(f[33],w,h), b = P(f[133],w,h), c = P(f[362],w,h), d = P(f[263],w,h);
-      const tl = P(f[127],w,h), tr = P(f[356],w,h);
-      const e1 = P(f[234],w,h), e2 = P(f[454],w,h);
-      const n = { x:(a.x+b.x+c.x+d.x)/4, y:(a.y+b.y+c.y+d.y)/4, w:Math.hypot(tr.x-tl.x, tr.y-tl.y)*1.02, r:Math.atan2(d.y-a.y, d.x-a.x),
-        e1x:e1.x, e1y:e1.y, e2x:e2.x, e2y:e2.y, dz:f[234].z - f[454].z };
-      if (!sm) sm = n; else for (const k in n) sm[k] += (n[k]-sm[k]) * .55;
+      const n = pose(f, w, h);
+      if (!sm) sm = n;
+      else { const k = .5; for (const key of ['C','R','D','F']) sm[key] = add(sm[key], mul(sub(n[key], sm[key]), k)); sm.wpx += (n.wpx - sm.wpx) * k;
+        sm.R = nrm(sm.R); sm.F = nrm(sm.F); sm.D = nrm(cross(sm.R, sm.F)); }
     } else sm = null;
   }
-  if (sm) {
-    const im = imgs[cur.id], gw = sm.w * cur.wf, gh = gw * im.naturalHeight / im.naturalWidth;
-    const hs = imgs[cur.id+'_h'];
-    if (cur.haste && hs && hs.complete && hs.naturalWidth) {
-      const cs = Math.cos(sm.r), sn = Math.sin(sm.r);
-      const toScr = (px, py) => ({ x: sm.x + px*cs - py*sn, y: sm.y + px*sn + py*cs });
-      const hy = gh*.22 - gh*cur.ay;
-      const hinges = [toScr(-gw*cur.ax + gw*.015, hy), toScr(gw*(1-cur.ax) - gw*.015, hy)];
-      const ears = [{x:sm.e1x,y:sm.e1y,z:sm.dz}, {x:sm.e2x,y:sm.e2y,z:-sm.dz}];
-      if (ears[0].x > ears[1].x) ears.reverse();
-      if (hinges[0].x > hinges[1].x) hinges.reverse();
-      const th = hs.naturalHeight * (gw / cur.mm) / (hs.naturalWidth / cur.haste.mm);
-      for (let i = 0; i < 2; i++) {
-        if (ears[i].z > .025) continue;
-        const H0 = hinges[i], E = ears[i], vx = E.x - H0.x, vy = E.y - H0.y, len = Math.hypot(vx, vy);
-        if (len < 4) continue;
-        ctx.save();
-        ctx.translate(H0.x, H0.y); ctx.rotate(Math.atan2(vy, vx));
-        if (vx < 0) ctx.scale(1, -1);
-        ctx.drawImage(hs, 0, -th*cur.haste.hy, len, th);
-        ctx.restore();
-      }
+  if (sm) draw(sm);
+  ctx.restore();
+}
+function draw(p){
+  const im = imgs[cur.id]; if (!im.complete || !im.naturalWidth) return;
+  const W = im.naturalWidth, H = im.naturalHeight;
+  const s = p.wpx * cur.wf / cur.mm;          // px de tela por mm
+  const k = s * cur.mm / W;                    // px de tela por px da imagem
+  const P0 = add(add(add(p.C, mul(p.F, 10*s)), mul(p.R, -cur.ax*W*k)), mul(p.D, (-cur.ay*H + (cur.dy||0)*W)*k));
+  const hs = imgs[cur.id+'_h'];
+  if (cur.haste && hs && hs.complete && hs.naturalWidth) {
+    const Wt = hs.naturalWidth, Ht = hs.naturalHeight, kt = s * cur.haste.mm / Wt, A = mul(p.F, -1);
+    for (const side of [0, 1]) {
+      const out = side ? p.R[2] : -p.R[2];       // lado virado pra câmera tem a normal para fora com z negativo
+      if (out > -.12) continue;
+      const Hg = add(add(P0, mul(p.R, (side ? .985 : .015)*W*k)), mul(p.D, .22*H*k));
+      const O = add(Hg, mul(p.D, -cur.haste.hy*Ht*kt));
+      ctx.save();
+      ctx.transform(A[0]*kt, A[1]*kt, p.D[0]*kt, p.D[1]*kt, O[0], O[1]);
+      ctx.drawImage(hs, 0, 0);
+      ctx.restore();
     }
-    ctx.translate(sm.x, sm.y); ctx.rotate(sm.r);
-    if (im.complete && im.naturalWidth) ctx.drawImage(im, -gw*cur.ax, -gh*cur.ay, gw, gh);
   }
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = p.wpx*.03; ctx.shadowOffsetY = p.wpx*.012;
+  ctx.transform(p.R[0]*k, p.R[1]*k, p.D[0]*k, p.D[1]*k, P0[0], P0[1]);
+  ctx.drawImage(im, 0, 0);
   ctx.restore();
 }
 
