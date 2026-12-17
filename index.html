@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ótica Íris — Provador virtual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f6f4ef;--ink:#141414;--mut:#5c5c5c;--ac:#1f4bff;--card:#fff;--line:#e3dfd6}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:1.05;margin:0}
+a{color:inherit}
+.w{max-width:1240px;margin:0 auto;padding:0 18px}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 20px;font-weight:600}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.pri{background:var(--ac);color:#fff}.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:rgba(246,244,239,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.logo{font:700 22px "Space Grotesk",sans-serif;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo span{width:26px;height:26px;border-radius:50%;border:5px solid var(--ac)}
+nav{display:flex;gap:18px;font-weight:600;font-size:15px}
+nav a{text-decoration:none}
+@media(max-width:560px){nav a:not(:last-child){display:none}}
+</style>
+<header><div class="w">
+  <a class="logo" href="#"><span></span>Ótica Íris</a>
+  <nav><a href="#colecao">Coleção</a><a href="#sobre">A loja</a><a href="#provador">Experimentar</a></nav>
+</div></header>
+
+<style>
+.hero{padding:36px 0 44px}
+.hero .w{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:36px;align-items:center}
+@media(max-width:860px){.hero .w{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(34px,5vw,54px)}
+.hero p{color:var(--mut);max-width:34em;font-size:17px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;padding:0;list-style:none}
+.steps li{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
+.stage{position:relative;aspect-ratio:4/3;background:#111;border-radius:22px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.stage canvas{width:100%;height:100%;object-fit:cover;display:block}
+.stage video{display:none}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:20px;background:radial-gradient(circle at 50% 40%,#2a3a8f,#0d1030)}
+.ov svg{width:min(70%,320px)}
+.ov small{opacity:.8;max-width:28em}
+.bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff}
+.bar b{font-size:15px}
+.bar button{min-height:40px;padding:0 14px;font-size:14px}
+.picker{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px 4px}
+.picker button{flex:none;scroll-snap-align:start;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 10px;width:118px;min-height:auto;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600}
+.picker button[aria-pressed=true]{border-color:var(--ac)}
+.picker svg{width:96px;height:36px}
+</style>
+<section class="hero" id="provador"><div class="w">
+  <div>
+    <h1>Experimente os óculos no seu rosto, sem sair de casa.</h1>
+    <p>Ligue a câmera e veja cada armação da loja acompanhando o seu rosto em tempo real. Troque de modelo com um toque e tire uma foto para comparar depois.</p>
+    <ul class="steps"><li>1. Ligar câmera</li><li>2. Escolher armação</li><li>3. Tirar foto</li></ul>
+  </div>
+  <div>
+    <div class="stage">
+      <video id="vid" playsinline muted></video>
+      <canvas id="cv" width="960" height="720"></canvas>
+      <div class="ov" id="ov">
+        <div id="ovArt"></div>
+        <button class="pri" id="start">Ligar câmera e experimentar</button>
+        <small id="msg">A imagem fica só no seu aparelho. Nada é gravado nem enviado.</small>
+      </div>
+      <div class="bar" id="bar" hidden>
+        <b id="now"></b>
+        <span><button class="sec" id="shot">Tirar foto</button> <button class="sec" id="stop">Desligar</button></span>
+      </div>
+    </div>
+    <div class="picker" id="picker" role="group" aria-label="Escolher armação"></div>
+  </div>
+</div></section>
+
+<style>
+.col{padding:56px 0;background:#fff;border-block:1px solid var(--line)}
+.col h2{font-size:clamp(28px,4vw,40px)}
+.col .sub{color:var(--mut);margin:8px 0 26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.item{background:var(--bg);border-radius:20px;padding:22px 18px 18px;display:flex;flex-direction:column;gap:6px}
+.item svg{width:100%;height:auto;margin:6px 0 10px}
+.item h3{font-size:20px}
+.item p{margin:0;color:var(--mut);font-size:14px}
+.item .row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.item strong{font-size:19px}
+.note{font-size:13px;color:var(--mut);margin-top:18px}
+</style>
+<section class="col" id="colecao"><div class="w">
+  <h2>Coleção</h2>
+  <p class="sub">Todas as armações podem ser experimentadas na câmera.</p>
+  <div class="grid" id="grid"></div>
+  <p class="note">Modelos, desenhos e preços de exemplo — trocar pelas fotos e valores reais da loja.</p>
+</div></section>
+
+<style>
+.about{padding:56px 0}
+.about .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+.about h2{font-size:clamp(28px,4vw,40px);grid-column:1/-1}
+.about div div{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
+.about h3{font-size:19px;margin-bottom:6px}
+.about p{margin:0;color:var(--mut)}
+footer{background:var(--ink);color:#ddd;padding:28px 0;font-size:14px}
+footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+</style>
+<section class="about" id="sobre"><div class="w">
+  <h2>A loja</h2>
+  <div><h3>Exame de vista</h3><p>Agende seu exame e já saia com a receita para escolher a armação.</p></div>
+  <div><h3>Lentes sob medida</h3><p>Antirreflexo, filtro de luz azul, multifocais e lentes de sol com grau.</p></div>
+  <div><h3>Visite a gente</h3><p>Endereço, horário e WhatsApp da ótica aqui (dados de exemplo).</p></div>
+</div></section>
+<footer><div class="w"><span>Ótica Íris · loja de exemplo</span><span>Provador virtual feito com detecção facial no navegador</span></div></footer>
+
+<script type="module">
+{
+const FR = [
+  {id:'redondo',  n:'Redondo Lennon', d:'Metal fino, lentes redondas.', p:'R$ 289', s:'round', c:'#c8a24a', t:.12},
+  {id:'quadrado', n:'Quadrado Urbano',d:'Acetato preto, aro grosso.', p:'R$ 349', s:'wayf', c:'#141414', t:.10},
+  {id:'aviador',  n:'Aviador Classic',d:'Ponte dupla, lente esverdeada.', p:'R$ 399', s:'avia', c:'#b8964a', t:.38, tint:'#2f4a2f'},
+  {id:'gatinho',  n:'Gatinho Rosé',   d:'Acetato vinho, ponta levantada.', p:'R$ 329', s:'cat', c:'#7a1f3d', t:.10},
+  {id:'retangular',n:'Retangular Slim',d:'Leve, ideal para o trabalho.', p:'R$ 269', s:'rect', c:'#1f4bff', t:.08},
+  {id:'club',     n:'Clubmaster Tartaruga', d:'Sobrancelha em acetato, aro metal.', p:'R$ 379', s:'club', c:'#6b3a1e', t:.10},
+];
+const L = {
+  round:'<circle cx="75" cy="55" r="43"/>',
+  rect:'<rect x="19" y="24" width="112" height="62" rx="14"/>',
+  wayf:'<path d="M14 22L136 22Q138 60 120 82Q75 92 34 82Q14 60 14 22Z"/>',
+  avia:'<path d="M18 30Q75 14 134 28Q138 62 112 88Q80 104 44 90Q14 72 18 30Z"/>',
+  cat:'<path d="M10 16Q75 30 136 32Q134 74 104 86Q66 94 36 80Q16 60 10 16Z"/>',
+  club:'<rect x="18" y="24" width="114" height="64" rx="26"/>'
+};
+function svg(f){
+  const sw = f.s==='round'||f.s==='avia'||f.s==='club' ? 4 : 9;
+  const tint = f.tint||'#9fc3e6';
+  const lens = `<g fill="${tint}" fill-opacity="${f.t}" stroke="${f.c}" stroke-width="${sw}" stroke-linejoin="round">${L[f.s]}</g>`;
+  const brow = f.s==='club' ? `<path d="M14 20L136 20L134 46Q75 36 16 46Z" fill="${f.c}"/>` : '';
+  const side = `<g>${lens}${brow}<path d="M2 34L18 30" stroke="${f.c}" stroke-width="7" stroke-linecap="round"/></g>`;
+  const bridge = `<path d="M128 48Q150 34 172 48" fill="none" stroke="${f.c}" stroke-width="${Math.max(sw-2,4)}" stroke-linecap="round"/>` +
+    (f.s==='avia' ? `<path d="M132 30L168 30" stroke="${f.c}" stroke-width="3"/>` : '');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 110">${side}<g transform="translate(300 0) scale(-1 1)">${side}</g>${bridge}</svg>`;
+}
+const $ = i => document.getElementById(i);
+const imgs = {};
+FR.forEach(f => { const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(f)); imgs[f.id] = im; });
+let cur = FR[0];
+
+$('ovArt').innerHTML = svg({...FR[0], c:'#fff', t:.15});
+$('picker').innerHTML = FR.map(f => `<button data-id="${f.id}" aria-pressed="${f===cur}">${svg(f)}${f.n.split(' ')[0]}</button>`).join('');
+$('grid').innerHTML = FR.map(f => `<article class="item">${svg(f)}<h3>${f.n}</h3><p>${f.d}</p><div class="row"><strong>${f.p}</strong><button class="pri" data-try="${f.id}">Experimentar</button></div></article>`).join('');
+
+function pick(id){
+  cur = FR.find(f => f.id===id) || cur;
+  document.querySelectorAll('#picker button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id===cur.id));
+  $('now').textContent = cur.n;
+}
+$('picker').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.id); });
+$('grid').addEventListener('click', e => { const b = e.target.closest('[data-try]'); if (!b) return; pick(b.dataset.try); $('provador').scrollIntoView({behavior:'smooth'}); if (!stream) start(); });
+
+const vid = $('vid'), cv = $('cv'), ctx = cv.getContext('2d');
+let stream = null, lm = null, raf = 0, lastT = -1, sm = null;
+
+async function loadModel(){
+  if (lm) return lm;
+  $('msg').textContent = 'Carregando o detector de rosto…';
+  const V = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  const { FaceLandmarker, FilesetResolver } = await import(V + '/vision_bundle.mjs');
+  const fs = await FilesetResolver.forVisionTasks(V + '/wasm');
+  const opts = d => ({ baseOptions:{ modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate:d }, runningMode:'VIDEO', numFaces:1 });
+  try { lm = await FaceLandmarker.createFromOptions(fs, opts('GPU')); }
+  catch { lm = await FaceLandmarker.createFromOptions(fs, opts('CPU')); }
+  return lm;
+}
+
+async function start(){
+  $('start').disabled = true;
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Este navegador não libera a câmera. Abra o site pelo endereço https no Chrome ou Safari.');
+    $('msg').textContent = 'Permita o acesso à câmera…';
+    stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user', width:{ideal:960}, height:{ideal:720} }, audio:false });
+    vid.srcObject = stream; await vid.play();
+    await loadModel();
+    cv.width = vid.videoWidth; cv.height = vid.videoHeight;
+    $('ov').hidden = true; $('bar').hidden = false; pick(cur.id);
+    loop();
+  } catch (err) {
+    stop();
+    $('msg').textContent = err.name==='NotAllowedError' ? 'A câmera foi bloqueada. Libere a permissão nas configurações do navegador e tente de novo.' : (err.message || 'Não foi possível abrir a câmera.');
+  }
+  $('start').disabled = false;
+}
+
+function stop(){
+  cancelAnimationFrame(raf);
+  stream?.getTracks().forEach(t => t.stop()); stream = null; sm = null;
+  $('ov').hidden = false; $('bar').hidden = true;
+}
+
+const P = (a, w, h) => ({ x:a.x*w, y:a.y*h });
+function loop(){
+  raf = requestAnimationFrame(loop);
+  if (!stream || vid.readyState < 2) return;
+  const w = cv.width, h = cv.height;
+  ctx.save(); ctx.translate(w, 0); ctx.scale(-1, 1);
+  ctx.drawImage(vid, 0, 0, w, h);
+  const t = performance.now();
+  if (t !== lastT) {
+    lastT = t;
+    const r = lm.detectForVideo(vid, t);
+    const f = r.faceLandmarks?.[0];
+    if (f) {
+      const a = P(f[33],w,h), b = P(f[133],w,h), c = P(f[362],w,h), d = P(f[263],w,h);
+      const tl = P(f[127],w,h), tr = P(f[356],w,h);
+      const n = { x:(a.x+b.x+c.x+d.x)/4, y:(a.y+b.y+c.y+d.y)/4, w:Math.hypot(tr.x-tl.x, tr.y-tl.y)*1.02, r:Math.atan2(d.y-a.y, d.x-a.x) };
+      if (!sm) sm = n; else for (const k in n) sm[k] += (n[k]-sm[k]) * .55;
+    } else sm = null;
+  }
+  if (sm) {
+    const im = imgs[cur.id], gw = sm.w, gh = gw * 110 / 300;
+    ctx.translate(sm.x, sm.y); ctx.rotate(sm.r);
+    ctx.drawImage(im, -gw/2, -gh*55/110, gw, gh);
+  }
+  ctx.restore();
+}
+
+$('start').addEventListener('click', start);
+$('stop').addEventListener('click', stop);
+$('shot').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = cv.toDataURL('image/jpeg', .92);
+  a.download = 'otica-iris-' + cur.id + '.jpg';
+  a.click();
+});
+pick(cur.id);
+}
+</script>
+</body>
+</html>
