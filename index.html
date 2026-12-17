@@ -130,6 +130,7 @@ const imgs = {};
 FR.forEach(f => { const im = new Image(); im.src = f.src; imgs[f.id] = im; if (f.haste) { const h = new Image(); h.src = f.haste.src; imgs[f.id+'_h'] = h; } if (f.lente) { const l = new Image(); l.src = f.lente; imgs[f.id+'_l'] = l; } });
 const tiny = document.createElement('canvas'); tiny.width = 40; tiny.height = 30; const tctx = tiny.getContext('2d');
 const refl = document.createElement('canvas'); const rctx = refl.getContext('2d');
+const comp = document.createElement('canvas'); const cctx = comp.getContext('2d');
 let cur = FR[0];
 const pic = (f, cls='') => `<img class="${cls}" src="${f.src}" alt="${f.marca} ${f.n}">`;
 
@@ -192,7 +193,7 @@ function pose(f, w, h){
   let R = sub(v(263), v(33)); const Dd = sub(v(152), v(10));
   let F = nrm(cross(R, Dd)); if (F[2] > 0) F = mul(F, -1);
   R = nrm(R); const D = nrm(cross(R, F));
-  return { C, R, D, F, wpx: len3(sub(v(356), v(127))) * 1.02 };
+  return { C, R, D, F, E0: v(234), E1: v(454), wpx: len3(sub(v(356), v(127))) * 1.02 };
 }
 function loop(){
   raf = requestAnimationFrame(loop);
@@ -207,40 +208,58 @@ function loop(){
     if (f) {
       const n = pose(f, w, h);
       if (!sm) sm = n;
-      else { const k = .5; for (const key of ['C','R','D','F']) sm[key] = add(sm[key], mul(sub(n[key], sm[key]), k)); sm.wpx += (n.wpx - sm.wpx) * k;
+      else { const k = .5; for (const key of ['C','R','D','F','E0','E1']) sm[key] = add(sm[key], mul(sub(n[key], sm[key]), k)); sm.wpx += (n.wpx - sm.wpx) * k;
         sm.R = nrm(sm.R); sm.F = nrm(sm.F); sm.D = nrm(cross(sm.R, sm.F)); }
     } else sm = null;
   }
   if (sm) draw(sm);
   ctx.restore();
 }
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 function draw(p){
   const im = imgs[cur.id]; if (!im.complete || !im.naturalWidth) return;
   const W = im.naturalWidth, H = im.naturalHeight;
   const s = p.wpx * cur.wf / cur.mm;          // px de tela por mm
   const k = s * cur.mm / W;                    // px de tela por px da imagem
-  const P0 = add(add(add(p.C, mul(p.F, 10*s)), mul(p.R, -cur.ax*W*k)), mul(p.D, (-cur.ay*H + (cur.dy||0)*W)*k));
+  const wrap = cur.wrap ?? 12;                 // quanto as laterais curvam pra trás (mm)
+  // ponto 3D da frente da armação: frente curva (laterais recuam)
+  const fp = (u, v) => { const xn = (u - cur.ax*W) / (W/2), z = (10 - wrap*Math.pow(Math.abs(xn), 2.5)) * s;
+    return add(add(add(p.C, mul(p.R, (u - cur.ax*W)*k)), mul(p.D, (v - cur.ay*H + (cur.dy||0)*W)*k)), mul(p.F, z)); };
   const hs = imgs[cur.id+'_h'];
   if (cur.haste && hs && hs.complete && hs.naturalWidth) {
-    const Wt = hs.naturalWidth, Ht = hs.naturalHeight, kt = s * cur.haste.mm / Wt, A = mul(p.F, -1);
+    const Wt = hs.naturalWidth, Ht = hs.naturalHeight, ky = s * cur.haste.mm / Wt, bend = cur.haste.bend ?? .67;
     for (const side of [0, 1]) {
-      const out = side ? p.R[2] : -p.R[2];       // lado virado pra câmera tem a normal para fora com z negativo
+      const out = side ? p.R[2] : -p.R[2];
       if (out > -.12) continue;
-      const Hg = add(add(P0, mul(p.R, (side ? .985 : .015)*W*k)), mul(p.D, .22*H*k));
-      const O = add(Hg, mul(p.D, -cur.haste.hy*Ht*kt));
+      const Hg = fp(side ? .985*W : .015*W, .22*H);
+      const T = add(side ? p.E1 : p.E0, mul(p.D, -9*s));      // topo da orelha
+      const dir = sub(T, Hg), L = len3(dir); if (L < 2) continue;
+      const A = mul(dir, 1/L), Dt = nrm(sub(p.D, mul(A, dot(p.D, A))));
+      const kx = L / (bend * Wt);
+      const O = add(Hg, mul(Dt, -cur.haste.hy*Ht*ky));
       ctx.save();
-      ctx.transform(A[0]*kt, A[1]*kt, p.D[0]*kt, p.D[1]*kt, O[0], O[1]);
+      ctx.transform(A[0]*kx, A[1]*kx, Dt[0]*ky, Dt[1]*ky, O[0], O[1]);
+      ctx.beginPath(); ctx.rect(0, -Ht, (bend + .05)*Wt, Ht*3); ctx.clip();   // depois da orelha a haste fica escondida
       ctx.drawImage(hs, 0, 0);
       ctx.restore();
     }
   }
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = p.wpx*.03; ctx.shadowOffsetY = p.wpx*.012;
-  ctx.transform(p.R[0]*k, p.R[1]*k, p.D[0]*k, p.D[1]*k, P0[0], P0[1]);
-  ctx.drawImage(im, 0, 0);
+  const N = 24, warp = img => {
+    for (let i = 0; i < N; i++) {
+      const x0 = i*W/N, x1 = (i+1)*W/N, A0 = fp(x0, 0), A1 = fp(x1, 0);
+      const ax = (A1[0]-A0[0])/(x1-x0), ay = (A1[1]-A0[1])/(x1-x0);
+      ctx.save();
+      ctx.transform(ax, ay, p.D[0]*k, p.D[1]*k, A0[0] - ax*x0, A0[1] - ay*x0);
+      const dw = Math.min(W - x0, x1 - x0 + 1);
+      ctx.drawImage(img, x0, 0, dw, H, x0, 0, dw, H);
+      ctx.restore();
+    }
+  };
+  // monta armação + reflexo numa imagem só e depois curva tudo de uma vez (evita emendas no reflexo)
+  if (comp.width !== W) { comp.width = W; comp.height = H; }
+  cctx.globalCompositeOperation = 'source-over'; cctx.globalAlpha = 1; cctx.clearRect(0, 0, W, H); cctx.drawImage(im, 0, 0);
   const lm = imgs[cur.id+'_l'];
   if (lm && lm.complete && lm.naturalWidth) {
-    // reflexo: a imagem da câmera reduzida (fica borrada), espelhada e recortada no formato das lentes
     tctx.drawImage(vid, 0, 0, tiny.width, tiny.height);
     if (refl.width !== W) { refl.width = W; refl.height = H; }
     rctx.globalCompositeOperation = 'source-over'; rctx.clearRect(0, 0, W, H);
@@ -249,10 +268,12 @@ function draw(p){
     rctx.save(); rctx.translate(W, 0); rctx.scale(-1, 1); rctx.imageSmoothingQuality = 'high';
     rctx.drawImage(tiny, 0, -H*.4, W, H*1.8); rctx.restore();
     rctx.globalCompositeOperation = 'source-atop'; rctx.fillStyle = 'rgba(200,140,95,.45)'; rctx.fillRect(0, 0, W, H);
-    ctx.shadowColor = 'transparent';
-    ctx.globalAlpha = .3; ctx.globalCompositeOperation = 'screen';
-    ctx.drawImage(refl, 0, 0);
+    cctx.globalAlpha = .3; cctx.globalCompositeOperation = 'screen'; cctx.drawImage(refl, 0, 0);
+    cctx.globalAlpha = 1; cctx.globalCompositeOperation = 'destination-in'; cctx.drawImage(im, 0, 0); cctx.globalCompositeOperation = 'source-over';
   }
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = p.wpx*.03; ctx.shadowOffsetY = p.wpx*.012;
+  warp(comp);
   ctx.restore();
 }
 
