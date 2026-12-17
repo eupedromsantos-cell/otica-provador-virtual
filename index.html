@@ -123,11 +123,13 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 <script type="module">
 {
 const FR = [
-  {id:'ax4124su', marca:'Armani Exchange', n:'AX4124SU', d:'Acetato verde fosco, lente espelhada rosé. Cor 8301/6H, tamanho 56□19 145.', p:'Consulte', src:'ax4124su.png', ax:.499, ay:.495, wf:1.10, dy:-.011, mm:143, haste:{src:'ax4124su-haste.png', hy:.243, mm:145}},
+  {id:'ax4124su', marca:'Armani Exchange', n:'AX4124SU', d:'Acetato verde fosco, lente espelhada rosé. Cor 8301/6H, tamanho 56□19 145.', p:'Consulte', src:'ax4124su.png', ax:.499, ay:.495, wf:1.10, dy:-.011, mm:143, haste:{src:'ax4124su-haste.png', hy:.243, mm:145}, lente:'ax4124su-lente.png'},
 ];
 const $ = i => document.getElementById(i);
 const imgs = {};
-FR.forEach(f => { const im = new Image(); im.src = f.src; imgs[f.id] = im; if (f.haste) { const h = new Image(); h.src = f.haste.src; imgs[f.id+'_h'] = h; } });
+FR.forEach(f => { const im = new Image(); im.src = f.src; imgs[f.id] = im; if (f.haste) { const h = new Image(); h.src = f.haste.src; imgs[f.id+'_h'] = h; } if (f.lente) { const l = new Image(); l.src = f.lente; imgs[f.id+'_l'] = l; } });
+const tiny = document.createElement('canvas'); tiny.width = 40; tiny.height = 30; const tctx = tiny.getContext('2d');
+const refl = document.createElement('canvas'); const rctx = refl.getContext('2d');
 let cur = FR[0];
 const pic = (f, cls='') => `<img class="${cls}" src="${f.src}" alt="${f.marca} ${f.n}">`;
 
@@ -236,6 +238,21 @@ function draw(p){
   ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = p.wpx*.03; ctx.shadowOffsetY = p.wpx*.012;
   ctx.transform(p.R[0]*k, p.R[1]*k, p.D[0]*k, p.D[1]*k, P0[0], P0[1]);
   ctx.drawImage(im, 0, 0);
+  const lm = imgs[cur.id+'_l'];
+  if (lm && lm.complete && lm.naturalWidth) {
+    // reflexo: a imagem da câmera reduzida (fica borrada), espelhada e recortada no formato das lentes
+    tctx.drawImage(vid, 0, 0, tiny.width, tiny.height);
+    if (refl.width !== W) { refl.width = W; refl.height = H; }
+    rctx.globalCompositeOperation = 'source-over'; rctx.clearRect(0, 0, W, H);
+    rctx.drawImage(lm, 0, 0, W, H);
+    rctx.globalCompositeOperation = 'source-in';
+    rctx.save(); rctx.translate(W, 0); rctx.scale(-1, 1); rctx.imageSmoothingQuality = 'high';
+    rctx.drawImage(tiny, 0, -H*.4, W, H*1.8); rctx.restore();
+    rctx.globalCompositeOperation = 'source-atop'; rctx.fillStyle = 'rgba(200,140,95,.45)'; rctx.fillRect(0, 0, W, H);
+    ctx.shadowColor = 'transparent';
+    ctx.globalAlpha = .3; ctx.globalCompositeOperation = 'screen';
+    ctx.drawImage(refl, 0, 0);
+  }
   ctx.restore();
 }
 
