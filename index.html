@@ -131,6 +131,7 @@ FR.forEach(f => { const im = new Image(); im.src = f.src; imgs[f.id] = im; if (f
 const tiny = document.createElement('canvas'); tiny.width = 40; tiny.height = 30; const tctx = tiny.getContext('2d');
 const refl = document.createElement('canvas'); const rctx = refl.getContext('2d');
 const comp = document.createElement('canvas'); const cctx = comp.getContext('2d');
+const layer = document.createElement('canvas'); const lctx = layer.getContext('2d');
 let cur = FR[0];
 const pic = (f, cls='') => `<img class="${cls}" src="${f.src}" alt="${f.marca} ${f.n}">`;
 
@@ -146,7 +147,7 @@ function pick(id){
 $('picker').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.id); });
 $('grid').addEventListener('click', e => { const b = e.target.closest('[data-try]'); if (!b) return; pick(b.dataset.try); $('provador').scrollIntoView({behavior:'smooth'}); if (!stream) start(); });
 
-const vid = $('vid'), cv = $('cv'), ctx = cv.getContext('2d');
+const vid = $('vid'), cv = $('cv'); let ctx = cv.getContext('2d');
 let stream = null, lm = null, raf = 0, lastT = -1, sm = null;
 
 async function loadModel(){
@@ -271,9 +272,14 @@ function draw(p){
     cctx.globalAlpha = .3; cctx.globalCompositeOperation = 'screen'; cctx.drawImage(refl, 0, 0);
     cctx.globalAlpha = 1; cctx.globalCompositeOperation = 'destination-in'; cctx.drawImage(im, 0, 0); cctx.globalCompositeOperation = 'source-over';
   }
-  ctx.save();
+  // desenha a armação curvada numa camada própria e só depois aplica a sombra uma vez (sem marcar emendas)
+  if (layer.width !== cv.width || layer.height !== cv.height) { layer.width = cv.width; layer.height = cv.height; }
+  lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, layer.width, layer.height);
+  lctx.setTransform(ctx.getTransform());
+  const main = ctx; ctx = lctx; warp(comp); ctx = main;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = p.wpx*.03; ctx.shadowOffsetY = p.wpx*.012;
-  warp(comp);
+  ctx.drawImage(layer, 0, 0);
   ctx.restore();
 }
 
