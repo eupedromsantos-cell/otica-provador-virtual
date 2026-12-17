@@ -47,7 +47,7 @@ nav a{text-decoration:none}
 .stage canvas{width:100%;height:100%;object-fit:cover;display:block}
 .stage video{display:none}
 .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:20px;background:radial-gradient(circle at 50% 40%,#2a3a8f,#0d1030)}
-.ov svg{width:min(70%,320px)}
+.ovimg{width:min(70%,340px);filter:drop-shadow(0 10px 20px rgba(0,0,0,.4))}
 .ov small{opacity:.8;max-width:28em}
 .bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff}
 .bar b{font-size:15px}
@@ -55,7 +55,7 @@ nav a{text-decoration:none}
 .picker{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px 4px}
 .picker button{flex:none;scroll-snap-align:start;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 10px;width:118px;min-height:auto;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600}
 .picker button[aria-pressed=true]{border-color:var(--ac)}
-.picker svg{width:96px;height:36px}
+.picker img{width:96px;height:36px;object-fit:contain}
 </style>
 <section class="hero" id="provador"><div class="w">
   <div>
@@ -87,7 +87,8 @@ nav a{text-decoration:none}
 .col .sub{color:var(--mut);margin:8px 0 26px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
 .item{background:var(--bg);border-radius:20px;padding:22px 18px 18px;display:flex;flex-direction:column;gap:6px}
-.item svg{width:100%;height:auto;margin:6px 0 10px}
+.item img{width:100%;height:auto;margin:6px 0 10px}
+.item small{color:var(--mut);font-weight:600}
 .item h3{font-size:20px}
 .item p{margin:0;color:var(--mut);font-size:14px}
 .item .row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
@@ -98,7 +99,7 @@ nav a{text-decoration:none}
   <h2>Coleção</h2>
   <p class="sub">Todas as armações podem ser experimentadas na câmera.</p>
   <div class="grid" id="grid"></div>
-  <p class="note">Modelos, desenhos e preços de exemplo — trocar pelas fotos e valores reais da loja.</p>
+  <p class="note">Foto da peça real. Preço e demais modelos: adicionar conforme o estoque da loja.</p>
 </div></section>
 
 <style>
@@ -122,44 +123,22 @@ footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 <script type="module">
 {
 const FR = [
-  {id:'redondo',  n:'Redondo Lennon', d:'Metal fino, lentes redondas.', p:'R$ 289', s:'round', c:'#c8a24a', t:.12},
-  {id:'quadrado', n:'Quadrado Urbano',d:'Acetato preto, aro grosso.', p:'R$ 349', s:'wayf', c:'#141414', t:.10},
-  {id:'aviador',  n:'Aviador Classic',d:'Ponte dupla, lente esverdeada.', p:'R$ 399', s:'avia', c:'#b8964a', t:.38, tint:'#2f4a2f'},
-  {id:'gatinho',  n:'Gatinho Rosé',   d:'Acetato vinho, ponta levantada.', p:'R$ 329', s:'cat', c:'#7a1f3d', t:.10},
-  {id:'retangular',n:'Retangular Slim',d:'Leve, ideal para o trabalho.', p:'R$ 269', s:'rect', c:'#1f4bff', t:.08},
-  {id:'club',     n:'Clubmaster Tartaruga', d:'Sobrancelha em acetato, aro metal.', p:'R$ 379', s:'club', c:'#6b3a1e', t:.10},
+  {id:'ax4124su', marca:'Armani Exchange', n:'AX4124SU', d:'Acetato verde fosco, lente espelhada rosé. Cor 8301/6H, tamanho 56□19 145.', p:'Consulte', src:'ax4124su.png', ax:.499, ay:.495, wf:1.0},
 ];
-const L = {
-  round:'<circle cx="75" cy="55" r="43"/>',
-  rect:'<rect x="19" y="24" width="112" height="62" rx="14"/>',
-  wayf:'<path d="M14 22L136 22Q138 60 120 82Q75 92 34 82Q14 60 14 22Z"/>',
-  avia:'<path d="M18 30Q75 14 134 28Q138 62 112 88Q80 104 44 90Q14 72 18 30Z"/>',
-  cat:'<path d="M10 16Q75 30 136 32Q134 74 104 86Q66 94 36 80Q16 60 10 16Z"/>',
-  club:'<rect x="18" y="24" width="114" height="64" rx="26"/>'
-};
-function svg(f){
-  const sw = f.s==='round'||f.s==='avia'||f.s==='club' ? 4 : 9;
-  const tint = f.tint||'#9fc3e6';
-  const lens = `<g fill="${tint}" fill-opacity="${f.t}" stroke="${f.c}" stroke-width="${sw}" stroke-linejoin="round">${L[f.s]}</g>`;
-  const brow = f.s==='club' ? `<path d="M14 20L136 20L134 46Q75 36 16 46Z" fill="${f.c}"/>` : '';
-  const side = `<g>${lens}${brow}<path d="M2 34L18 30" stroke="${f.c}" stroke-width="7" stroke-linecap="round"/></g>`;
-  const bridge = `<path d="M128 48Q150 34 172 48" fill="none" stroke="${f.c}" stroke-width="${Math.max(sw-2,4)}" stroke-linecap="round"/>` +
-    (f.s==='avia' ? `<path d="M132 30L168 30" stroke="${f.c}" stroke-width="3"/>` : '');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 110">${side}<g transform="translate(300 0) scale(-1 1)">${side}</g>${bridge}</svg>`;
-}
 const $ = i => document.getElementById(i);
 const imgs = {};
-FR.forEach(f => { const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(f)); imgs[f.id] = im; });
+FR.forEach(f => { const im = new Image(); im.src = f.src; imgs[f.id] = im; });
 let cur = FR[0];
+const pic = (f, cls='') => `<img class="${cls}" src="${f.src}" alt="${f.marca} ${f.n}">`;
 
-$('ovArt').innerHTML = svg({...FR[0], c:'#fff', t:.15});
-$('picker').innerHTML = FR.map(f => `<button data-id="${f.id}" aria-pressed="${f===cur}">${svg(f)}${f.n.split(' ')[0]}</button>`).join('');
-$('grid').innerHTML = FR.map(f => `<article class="item">${svg(f)}<h3>${f.n}</h3><p>${f.d}</p><div class="row"><strong>${f.p}</strong><button class="pri" data-try="${f.id}">Experimentar</button></div></article>`).join('');
+$('ovArt').innerHTML = pic(FR[0], 'ovimg');
+$('picker').innerHTML = FR.map(f => `<button data-id="${f.id}" aria-pressed="${f===cur}">${pic(f)}${f.n}</button>`).join('');
+$('grid').innerHTML = FR.map(f => `<article class="item">${pic(f)}<small>${f.marca}</small><h3>${f.n}</h3><p>${f.d}</p><div class="row"><strong>${f.p}</strong><button class="pri" data-try="${f.id}">Experimentar</button></div></article>`).join('');
 
 function pick(id){
   cur = FR.find(f => f.id===id) || cur;
   document.querySelectorAll('#picker button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id===cur.id));
-  $('now').textContent = cur.n;
+  $('now').textContent = cur.marca + ' ' + cur.n;
 }
 $('picker').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.id); });
 $('grid').addEventListener('click', e => { const b = e.target.closest('[data-try]'); if (!b) return; pick(b.dataset.try); $('provador').scrollIntoView({behavior:'smooth'}); if (!stream) start(); });
@@ -223,9 +202,9 @@ function loop(){
     } else sm = null;
   }
   if (sm) {
-    const im = imgs[cur.id], gw = sm.w, gh = gw * 110 / 300;
+    const im = imgs[cur.id], gw = sm.w * cur.wf, gh = gw * im.naturalHeight / im.naturalWidth;
     ctx.translate(sm.x, sm.y); ctx.rotate(sm.r);
-    ctx.drawImage(im, -gw/2, -gh*55/110, gw, gh);
+    if (im.complete && im.naturalWidth) ctx.drawImage(im, -gw*cur.ax, -gh*cur.ay, gw, gh);
   }
   ctx.restore();
 }
