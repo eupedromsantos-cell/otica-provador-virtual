@@ -1,175 +1,430 @@
 ---
 import Base from '../layouts/Base.astro';
-import Card from '../components/Card.astro';
-import Formato from '../components/Formato.astro';
 import loja from '../data/loja.json';
 import { produtos } from '../data/produtos.json';
-import { servicos } from '../data/servicos.json';
 
-const destaques = produtos.filter(p => p.destaque && !p.exemplo).slice(0, 4);
-const formatos = [['redondo', 'Redondo'], ['quadrado', 'Quadrado'], ['gatinho', 'Gatinho'], ['aviador', 'Aviador'], ['retangular', 'Retangular'], ['hexagonal', 'Hexagonal']].filter(([f]) => produtos.some(p => !p.exemplo && p.formato === f));
+const exemplos = produtos.filter(p => p.exemplo);
+const cores = {
+  'ex-quadrada-preta': ['#E9E4DA', '#111'], 'ex-redonda-dourada': ['#1B1814', '#F3E6C8'], 'ex-gatinho-tartaruga': ['#EED6BF', '#2A160B'],
+  'ex-aviador-dourado': ['#10241A', '#E7F2E9'], 'ex-hexagonal-prata': ['#D7DDE3', '#121820'], 'ex-retangular-cristal': ['#CBE5EE', '#0C2630'],
+  'ex-grande-vermelha': ['#D0141F', '#fff'], 'ex-redonda-tartaruga-sol': ['#2B1A10', '#F6E3D2'],
+};
+const tipoNome = { grau: 'Óculos de grau', sol: 'Óculos de sol' };
+const numeros = [['10', 'x', loja.beneficios[0]], ['10', '%', loja.beneficios[1]], ['1', 'h', loja.beneficios[2]], ['5', ' anos', loja.beneficios[3]]];
 const passos = [
-  ['Escolha a armação', 'Navegue pelo catálogo, experimente no rosto pela câmera e separe até 3 favoritas.'],
-  ['Mande a receita', 'Envie uma foto da receita pelo WhatsApp. Se não tiver, a gente orienta.'],
-  ['Receba o orçamento', 'Indicamos as lentes certas para o seu grau e passamos o valor completo.'],
-  ['Prove e retire na loja', 'Combine pelo WhatsApp e venha experimentar as armações em Esteio.'],
+  ['Escolha', 'Veja a coleção e separe até 3 armações favoritas.'],
+  ['Prove', 'Experimente no rosto pela câmera do celular.'],
+  ['Mande a receita', 'Uma foto da receita pelo WhatsApp. Sem receita? A gente orienta.'],
+  ['Retire', 'Indicamos as lentes, passamos o valor e você retira na loja.'],
 ];
+const provaveis = ['ex-aviador-dourado', 'ex-redonda-dourada', 'ex-grande-vermelha', 'ex-quadrada-preta'];
+const wa = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.2 21.8l4.9-1.3A9.8 9.8 0 1 0 12 2.2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .3-3.2-.7a11 11 0 0 1-4.4-3.9c-.4-.6-1-1.6-1-2.7s.6-1.7.8-1.9c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6a8 8 0 0 0 1.5 1.8 7 7 0 0 0 2.1 1.3c.3.1.4.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>`;
 ---
 <Base titulo={loja.nome} pagina="inicio">
 
+<!-- 1. ABERTURA: óculos 3D girando com a rolagem -->
 <style>
-.hero{border-bottom:1px solid var(--linha)}
-.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:center;padding-top:56px;padding-bottom:56px}
-.hero h1 em{font-style:italic;color:var(--verm)}
-.hero p{font-size:18px;color:var(--cinza);margin:20px 0 28px;max-width:30em}
-.hero-cta{display:flex;flex-wrap:wrap;gap:12px}
-.hero-foto{position:relative}
-.hero-foto img{width:100%;aspect-ratio:4/3;object-fit:cover}
-.hero-foto figcaption{position:absolute;left:0;bottom:0;background:var(--papel);padding:10px 14px 0 0;font-size:14px;color:var(--cinza)}
-@media(max-width:860px){.hero .w{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:28px}.hero-foto{order:-1;margin:0 -20px}.hero-foto figcaption{left:20px}}
+.abertura{position:relative;height:360vh;background:#060606;color:#fff}
+.palco{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.brilho{position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 62%,rgba(208,20,31,.42),rgba(208,20,31,0) 70%),radial-gradient(40% 30% at 50% 100%,rgba(255,255,255,.06),transparent);transition:opacity .3s}
+.gigante{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:400 31vw/1 var(--disp);letter-spacing:.02em;text-transform:uppercase;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.13);white-space:nowrap;pointer-events:none;will-change:transform}
+.palco canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s}
+.palco canvas.pronto{opacity:1}
+.cena{position:absolute;z-index:2;opacity:0;visibility:hidden;will-change:opacity,transform}
+.cena .sobre{color:#fff;background:var(--verm);padding:7px 12px}
+.cena p{color:#CFC8BE;font-size:18px;margin:18px 0 28px;max-width:28em}
+.c1{left:0;right:0;bottom:7vh}
+.c1 h1{font-size:clamp(48px,7.6vw,118px);max-width:9.5em}
+.c1 .linha{display:flex;justify-content:space-between;align-items:end;gap:32px;flex-wrap:wrap}
+.c1 p{margin:0;max-width:24em}
+.c2{right:6vw;top:50%;transform:translateY(-50%);max-width:30rem;text-align:left}
+.c3{left:6vw;top:50%;transform:translateY(-50%);max-width:32rem}
+.c2 h2,.c3 h2{font-size:clamp(44px,5.4vw,84px)}
+.botoes{display:flex;flex-wrap:wrap;gap:12px}
+.rolar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;display:grid;justify-items:center;gap:8px;font:700 11px var(--sans);letter-spacing:.3em;text-transform:uppercase;color:#9E978D}
+.rolar::after{content:"";width:1px;height:42px;background:linear-gradient(#fff,transparent);animation:desce 1.8s ease-in-out infinite;transform-origin:top}
+@keyframes desce{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.barra-prog{position:absolute;left:0;bottom:0;height:3px;background:var(--verm);width:0;z-index:3}
+@media(max-width:860px){
+  .gigante{top:36%;font-size:36vw}
+  .c1{bottom:5vh}.c1 h1{font-size:clamp(46px,13vw,72px)}.c1 .linha{display:block}.c1 p{margin:16px 0 22px;font-size:16px}
+  .c2,.c3{left:20px;right:20px;top:auto;bottom:7vh;transform:none;max-width:none}
+  .c2 h2,.c3 h2{font-size:clamp(40px,11vw,60px)}
+  .botoes .bt{flex:1 1 100%}
+  .rolar{display:none}
+}
 </style>
-<section class="hero">
+<section class="abertura escuro" data-abertura>
+  <div class="palco">
+    <div class="brilho"></div>
+    <div class="gigante" data-gigante aria-hidden="true">Kairós</div>
+    <canvas data-vitrine aria-hidden="true"></canvas>
+    <div class="cena c1" data-cena="0"><div class="w">
+      <span class="sobre">Ótica Kairós · Esteio/RS</span>
+      <div class="linha">
+        <h1>Óculos que <em>combinam</em> com você</h1>
+        <div>
+          <p>Armações, lentes, óculos de sol e relógios. Escolha pelo celular, prove pela câmera e retire na loja.</p>
+          <div class="botoes" style="margin-top:24px">
+            <a class="bt bt-pri" href="/provador/">Provar no rosto</a>
+            <button class="bt bt-vazado" type="button" data-wa="E" set:html={wa + 'Me ajude a escolher'}></button>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <div class="cena c2" data-cena="1">
+      <span class="sobre">Coleção</span>
+      <h2 style="margin-top:14px">Cada detalhe, <em>de todos os ângulos</em></h2>
+      <p>Gire, compare e escolha com calma. Sem pressa de vendedor.</p>
+    </div>
+    <div class="cena c3" data-cena="2">
+      <span class="sobre">Provador virtual</span>
+      <h2 style="margin-top:14px">Agora, <em>no seu rosto</em></h2>
+      <p>Abra a câmera e veja como fica antes de sair de casa.</p>
+      <div class="botoes"><a class="bt bt-pri" href="/provador/">Abrir o provador</a></div>
+    </div>
+    <div class="rolar" data-rolar>Role</div>
+    <div class="barra-prog" data-prog></div>
+  </div>
+</section>
+
+<!-- 2. COLEÇÃO: desliza para o lado -->
+<style>
+.colecao{position:relative;background:var(--papel)}
+.colecao-palco{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;align-items:center}
+.trilho{display:flex;gap:22px;padding:0 6vw;will-change:transform}
+.intro{flex:none;width:min(80vw,430px);display:flex;flex-direction:column;justify-content:center;padding-right:24px}
+.intro h2{font-size:clamp(52px,6vw,96px)}
+.intro p{color:var(--cinza);font-size:17px;margin:18px 0 26px}
+.intro small{display:block;margin-top:18px;font-size:12px;color:var(--cinza);letter-spacing:.06em;text-transform:uppercase}
+.peca{flex:none;position:relative;width:min(78vw,440px);height:min(70vh,580px);display:flex;flex-direction:column;justify-content:space-between;padding:26px;background:var(--bg);color:var(--fg);text-decoration:none;overflow:hidden;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.peca:hover{transform:translateY(-6px)}
+.peca-topo{display:flex;justify-content:space-between;font:800 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;opacity:.75}
+.peca img{position:absolute;left:50%;top:44%;width:96%;transform:translate(-50%,-50%) rotate(-3deg);filter:drop-shadow(0 26px 22px rgba(0,0,0,.35));transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.peca:hover img{transform:translate(-50%,-52%) rotate(0deg) scale(1.06)}
+.peca-num{position:absolute;right:-6px;bottom:-30px;font:400 190px/1 var(--disp);opacity:.07;pointer-events:none}
+.peca h3{font:400 40px/1 var(--disp);text-transform:uppercase;letter-spacing:.01em}
+.peca-pe{position:relative;display:flex;justify-content:space-between;align-items:end;gap:12px}
+.peca-pe span{display:block;font-size:14px;opacity:.75;margin-top:6px}
+.peca-ir{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--fg);color:var(--bg);font-size:22px;transition:transform .3s}
+.peca:hover .peca-ir{transform:rotate(-45deg)}
+.contagem{position:absolute;left:6vw;right:6vw;bottom:28px;display:flex;align-items:center;gap:16px;font:800 12px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--cinza)}
+.contagem i{flex:1;height:2px;background:var(--linha);position:relative}
+.contagem i b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--verm)}
+@media(max-width:600px){.peca{height:min(64vh,520px)}.peca h3{font-size:34px}}
+</style>
+<section class="colecao" data-colecao aria-labelledby="colecao-t">
+  <div class="colecao-palco">
+    <div class="trilho" data-trilho>
+      <div class="intro">
+        <span class="sobre">A coleção</span>
+        <h2 id="colecao-t">Encontre <em>o seu</em> formato</h2>
+        <p>Redondo, quadrado, gatinho, aviador. Toque em um modelo e prove pela câmera.</p>
+        <div><a class="bt bt-linha" href="/provador/">Ver todos no provador</a></div>
+        <small>Imagens ilustrativas</small>
+      </div>
+      {exemplos.map((p, i) => {
+        const [bg, fg] = cores[p.slug] || ['#ddd', '#111'];
+        return <a class="peca" href="/provador/" style={`--bg:${bg};--fg:${fg}`}>
+          <div class="peca-topo"><span>{tipoNome[p.tipo]}</span><span>{String(i + 1).padStart(2, '0')}</span></div>
+          <img src={`/img/vitrine/${p.slug}-34.webp`} alt={`Óculos ${p.nome.toLowerCase()}, ilustrativo`} loading="lazy" width="889" height="400">
+          <span class="peca-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div class="peca-pe"><div><h3>{p.nome}</h3><span>{p.cor}</span></div><span class="peca-ir" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></span></div>
+        </a>;
+      })}
+    </div>
+    <div class="contagem" aria-hidden="true"><span>Role</span><i><b data-colecao-prog></b></i><span>{exemplos.length} modelos</span></div>
+  </div>
+</section>
+
+<!-- 3. PROVADOR: celular -->
+<style>
+.prova{background:#0B0B0B;color:#fff;padding:130px 0;overflow:hidden;position:relative}
+.prova::before{content:"";position:absolute;width:900px;height:900px;left:58%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(208,20,31,.35),transparent 62%)}
+.prova .w{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:80px;align-items:center}
+.prova h2{font-size:clamp(46px,6vw,92px)}
+.prova p{color:#BDB6AC;font-size:18px;margin:22px 0 34px;max-width:28em}
+.prova ol{list-style:none;padding:0;margin:0 0 38px;display:grid;gap:0;counter-reset:q;max-width:30em}
+.prova li{counter-increment:q;display:flex;gap:18px;align-items:center;padding:16px 0;border-top:1px solid #262626;font-size:17px;font-weight:600}
+.prova li::before{content:"0" counter(q);font:400 28px var(--disp);color:var(--verm);width:38px}
+.fone{position:relative;width:310px;height:640px;border-radius:52px;background:#151515;padding:12px;box-shadow:0 0 0 2px #2c2c2c,0 50px 90px rgba(0,0,0,.6),inset 0 0 0 1px #3a3a3a;transform:rotate(4deg)}
+.tela{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:radial-gradient(120% 80% at 50% 35%,#3a3632,#141312 70%)}
+.ilha{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:96px;height:28px;border-radius:20px;background:#000;z-index:3}
+.tela-topo{position:absolute;top:56px;left:0;right:0;text-align:center;z-index:2;font:700 11px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:#fff}
+.tela-topo b{display:inline-block;padding:7px 12px;border-radius:99px;background:rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+.tela-topo b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#5BFF95;margin-right:8px;animation:pisca 1.4s infinite}
+@keyframes pisca{50%{opacity:.25}}
+.silhueta{position:absolute;left:50%;bottom:0;width:250px;transform:translateX(-50%)}
+.guia{position:absolute;left:50%;top:150px;width:170px;height:226px;transform:translateX(-50%);border:2px dashed rgba(255,255,255,.35);border-radius:50%}
+.pontos{position:absolute;left:50%;top:150px;width:170px;height:226px;transform:translateX(-50%)}
+.pontos i{position:absolute;width:4px;height:4px;border-radius:50%;background:#5BFF95;box-shadow:0 0 8px #5BFF95;animation:pisca 2s infinite}
+.varre{position:absolute;left:12%;right:12%;height:2px;top:150px;background:linear-gradient(90deg,transparent,#5BFF95,transparent);animation:varre 3s ease-in-out infinite;opacity:.8}
+@keyframes varre{0%,100%{transform:translateY(0)}50%{transform:translateY(226px)}}
+.no-rosto{position:absolute;left:50%;top:224px;width:176px;transform:translateX(-50%);opacity:0;transition:opacity .6s;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+.no-rosto.on{opacity:1}
+.tela-pe{position:absolute;left:0;right:0;bottom:22px;z-index:2;display:grid;justify-items:center;gap:16px}
+.mini{display:flex;gap:8px}
+.mini span{width:50px;height:34px;border-radius:10px;background:rgba(255,255,255,.12) center/88% no-repeat;border:2px solid transparent;transition:border-color .3s}
+.mini span.on{border-color:#fff}
+.disparo{width:62px;height:62px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.2)}
+@media(max-width:900px){.prova{padding:90px 0}.prova .w{grid-template-columns:minmax(0,1fr);gap:56px}.fone{margin:0 auto;transform:rotate(0) scale(.92)}.prova .bt{width:100%}}
+</style>
+<section class="prova escuro">
   <div class="w">
-    <div>
-      <h1>Escolha com calma. <em>Prove no rosto.</em> Fale com a gente.</h1>
-      <p>Óculos de grau, de sol, lentes e relógios na Ótica Kairós, em Esteio. Veja as armações pelo celular, experimente pela câmera e chame no WhatsApp quando quiser.</p>
-      <div class="hero-cta">
-        <a class="bt bt-pri" href="/catalogo/">Ver o catálogo</a>
-        <button class="bt bt-linha" type="button" data-wa="E">Me ajude a escolher</button>
+    <div data-rev>
+      <span class="sobre">Provador virtual</span>
+      <h2>Prove <em>antes</em> de sair de casa</h2>
+      <p>O provador usa a câmera do celular para colocar a armação no seu rosto, acompanhando cada movimento da cabeça.</p>
+      <ol><li>Sem baixar aplicativo</li><li>Tire uma foto e mande para quem ajuda a decidir</li><li>Gostou? Reserve pelo WhatsApp na hora</li></ol>
+      <a class="bt bt-pri" href="/provador/">Experimentar agora</a>
+    </div>
+    <div class="fone" data-rev aria-hidden="true">
+      <div class="tela">
+        <div class="ilha"></div>
+        <div class="tela-topo"><b>Rosto detectado</b></div>
+        <svg class="silhueta" viewBox="0 0 250 470"><defs><linearGradient id="pele" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b5550"/><stop offset="1" stop-color="#2c2926"/></linearGradient></defs><path d="M125 84c46 0 76 36 76 92 0 40-12 76-30 100-12 16-28 26-46 26s-34-10-46-26c-18-24-30-60-30-100 0-56 30-92 76-92z" fill="url(#pele)"/><path d="M96 290h58l6 46c40 10 78 26 90 56v78H0v-78c12-30 50-46 90-56z" fill="#24211f"/></svg>
+        <div class="guia"></div>
+        <div class="pontos">{[[30,40],[50,38],[70,40],[34,58],[66,58],[50,62],[38,76],[62,76],[50,86],[20,48],[80,48]].map(([x, y]) => <i style={`left:${x}%;top:${y}%;animation-delay:${(x + y) % 7 * .2}s`}></i>)}</div>
+        <div class="varre"></div>
+        {provaveis.map((s, i) => <img class:list={['no-rosto', { on: i === 0 }]} src={`/img/vitrine/${s}-frente.webp`} alt="" data-no-rosto>)}
+        <div class="tela-pe">
+          <div class="mini">{provaveis.map((s, i) => <span class:list={[{ on: i === 0 }]} style={`background-image:url(/img/vitrine/${s}-frente.webp)`} data-mini></span>)}</div>
+          <div class="disparo"></div>
+        </div>
       </div>
     </div>
-    <figure class="hero-foto" style="margin:0">
-      <img src="/img/loja.jpg" alt="Paredes de armações dentro da Ótica Kairós" width="1170" height="1600" fetchpriority="high">
-      <figcaption>Nossa loja na Av. Presidente Vargas</figcaption>
-    </figure>
   </div>
 </section>
 
+<!-- 4. RELÓGIOS -->
 <style>
-.benef{border-bottom:1px solid var(--linha)}
-.benef .w{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
-.benef .w>div{padding:26px 24px 26px 0}
-.benef .w>div+div{padding-left:24px;border-left:1px solid var(--linha)}
-.benef strong{display:block;font:500 24px/1.15 var(--serif)}
-.benef span{font-size:14px;color:var(--cinza)}
-@media(max-width:860px){.benef .w{grid-template-columns:repeat(2,minmax(0,1fr))}.benef .w>div{padding:20px 12px 20px 0}.benef .w>div+div{padding-left:16px}.benef .w>div:nth-child(3){padding-left:0;border-left:0}.benef .w>div:nth-child(n+3){border-top:1px solid var(--linha)}.benef strong{font-size:21px}}
+.rel{background:var(--papel);padding:130px 0;overflow:hidden}
+.rel .w{display:grid;grid-template-columns:auto minmax(0,1fr);gap:90px;align-items:center}
+.rel h2{font-size:clamp(46px,6vw,92px)}
+.rel p{color:var(--cinza);font-size:18px;margin:22px 0 28px;max-width:28em}
+.marcas-rel{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px}
+.marcas-rel span{font:400 24px var(--disp);text-transform:uppercase;letter-spacing:.06em;padding:10px 18px;border:2px solid var(--tinta)}
+.pulso{position:relative;width:330px;height:560px;display:grid;place-items:center}
+.pulseira{position:absolute;left:50%;width:150px;transform:translateX(-50%);background:linear-gradient(90deg,#3a2216,#5a3522 30%,#6b4029 50%,#5a3522 70%,#3a2216)}
+.pulseira.cima{top:0;height:190px;border-radius:18px 18px 0 0}
+.pulseira.baixo{bottom:0;height:190px;border-radius:0 0 18px 18px}
+.pulseira::after{content:"";position:absolute;left:12px;right:12px;top:14px;bottom:14px;border-left:1px dashed rgba(255,230,200,.35);border-right:1px dashed rgba(255,230,200,.35)}
+.caixa{position:relative;z-index:1;width:290px;height:290px;border-radius:50%;background:conic-gradient(from 210deg,#f4f4f4,#9a9a9a,#fff,#7d7d7d,#e9e9e9,#8f8f8f,#f4f4f4);padding:14px;box-shadow:0 40px 60px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.2)}
+.coroa{position:absolute;right:-16px;top:50%;width:20px;height:40px;transform:translateY(-50%);border-radius:5px;background:repeating-linear-gradient(0deg,#bdbdbd 0 3px,#7a7a7a 3px 5px)}
+.mostrador{position:relative;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 40% 30%,#24324a,#0b1220 70%);box-shadow:inset 0 0 0 6px #111,inset 0 10px 30px rgba(0,0,0,.6);overflow:hidden}
+.mostrador::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,rgba(255,255,255,.18),transparent 40%)}
+.marcador{position:absolute;left:50%;top:50%;width:4px;height:18px;margin:-9px 0 0 -2px;background:#E8E8E8;border-radius:2px}
+.marcador.g{width:6px;height:26px;margin:-13px 0 0 -3px;background:#fff}
+.nome-mostrador{position:absolute;left:0;right:0;top:30%;text-align:center;font:400 15px var(--disp);letter-spacing:.3em;color:#E9E4DA}
+.ponteiro{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:4px}
+.ph{width:8px;height:68px;margin-left:-4px;background:#F2F2F2}
+.pm{width:6px;height:100px;margin-left:-3px;background:#F2F2F2}
+.ps{width:2px;height:112px;margin-left:-1px;background:var(--verm)}
+.ps::after{content:"";position:absolute;left:-1px;bottom:-24px;width:4px;height:24px;background:var(--verm)}
+.eixo{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--verm);box-shadow:0 0 0 3px #111}
+@media(max-width:900px){.rel{padding:90px 0}.rel .w{grid-template-columns:minmax(0,1fr);gap:48px}.pulso{margin:0 auto;transform:scale(.85);margin-block:-40px}.rel .bt{width:100%}}
 </style>
-<section class="benef" aria-label="Condições da loja">
+<section class="rel">
   <div class="w">
-    {loja.beneficios.map(b => <div><strong>{b.titulo}</strong><span>{b.texto}</span></div>)}
-  </div>
-</section>
-
-<style>
-.formatos ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-.formatos ul a{display:grid;justify-items:center;gap:10px;padding:22px 8px;text-decoration:none;border:1px solid var(--linha);font-weight:600;font-size:15px}
-.formatos ul a:hover{border-color:var(--tinta);background:#fff}
-@media(max-width:860px){.formatos ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style>
-{formatos.length >= 3 && <section class="secao formatos">
-  <div class="w">
-    <div class="titulo-secao"><h2>Comece pelo formato</h2><a href="/catalogo/">Ver todas as armações</a></div>
-    <ul>
-      {formatos.map(([f, n]) => <li><a href={`/catalogo/?formato=${f}`}><Formato f={f} />{n}</a></li>)}
-    </ul>
-  </div>
-</section>}
-
-<style>
-.grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 20px}
-@media(max-width:1000px){.grade{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:700px){.grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}}
-</style>
-<section class="secao" style={formatos.length >= 3 ? 'padding-top:0' : ''}>
-  <div class="w">
-    <div class="titulo-secao"><h2>Na vitrine agora</h2><a href="/catalogo/">Catálogo completo</a></div>
-    <div class="grade">{destaques.map((p, i) => <Card p={p} prioridade={i < 2} />)}</div>
-  </div>
-</section>
-
-<style>
-.provband{background:var(--tinta);color:#F1ECE4}
-.provband .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;padding-top:72px;padding-bottom:72px}
-.provband p{color:#C9C2B8;font-size:18px;margin:18px 0 28px;max-width:28em}
-.provband img{width:100%;max-width:520px;margin:0 auto;filter:drop-shadow(0 24px 30px rgba(0,0,0,.55))}
-.provband small{display:block;margin-top:14px;color:#9C958B;font-size:13px}
-@media(max-width:860px){.provband .w{grid-template-columns:minmax(0,1fr);padding-top:52px;padding-bottom:52px}.provband img{order:-1;max-width:320px}}
-</style>
-<section class="provband">
-  <div class="w">
-    <div>
-      <h2>Experimente as armações no seu rosto, pela câmera do celular</h2>
-      <p>Mexa a cabeça e veja os óculos acompanhando. Tire uma foto e mande para quem ajuda você a decidir.</p>
-      <a class="bt bt-pri" href="/provador/">Abrir o provador</a>
-      <small>A imagem é processada no seu aparelho e não é enviada para ninguém.</small>
+    <div class="pulso" data-rev aria-hidden="true">
+      <div class="pulseira cima"></div><div class="pulseira baixo"></div>
+      <div class="caixa"><span class="coroa"></span>
+        <div class="mostrador" data-mostrador>
+          <div class="nome-mostrador">Kairós</div>
+          <div class="ponteiro ph" data-h></div><div class="ponteiro pm" data-m></div><div class="ponteiro ps" data-s></div><div class="eixo"></div>
+        </div>
+      </div>
     </div>
-    <img src="/modelos/ax4124su.png" alt="Óculos de sol Armani Exchange AX4124SU" width="900" height="400" loading="lazy">
-  </div>
-</section>
-
-<style>
-.passos ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;counter-reset:p}
-.passos li{counter-increment:p;border-top:2px solid var(--tinta);padding-top:18px}
-.passos li::before{content:counter(p);font:500 40px/1 var(--serif);color:var(--verm);display:block;margin-bottom:12px}
-.passos strong{display:block;font-size:18px;margin-bottom:6px}
-.passos span{color:var(--cinza);font-size:15px}
-.passos .acao{margin-top:36px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-@media(max-width:860px){.passos ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.passos ol{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="secao passos">
-  <div class="w">
-    <div class="titulo-secao"><h2>Como fazer seus óculos de grau</h2></div>
-    <ol>{passos.map(([t, d]) => <li><strong>{t}</strong><span>{d}</span></li>)}</ol>
-    <div class="acao">
-      <button class="bt bt-wa" type="button" data-wa="receita">Mandar minha receita no WhatsApp</button>
+    <div data-rev>
+      <span class="sobre">Relógios</span>
+      <h2>O momento <em>certo</em> no seu pulso</h2>
+      <p>Kairós, em grego, quer dizer o momento certo. Na loja você encontra relógios para o dia a dia e para presentear.</p>
+      <div class="marcas-rel"><span>Orient</span><span>Technos</span></div>
+      <a class="bt bt-pri" href="/catalogo/?tipo=relogio">Ver relógios</a>
     </div>
   </div>
 </section>
 
+<!-- 5. NÚMEROS -->
 <style>
-.serv{background:#fff;border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)}
-.serv-lista{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
-.serv-lista div{padding:4px 28px 4px 0}
-.serv-lista div+div{padding-left:28px;border-left:1px solid var(--linha)}
-.serv-lista h3{margin-bottom:8px}
-.serv-lista p{color:var(--cinza)}
-@media(max-width:860px){.serv-lista{grid-template-columns:minmax(0,1fr);gap:24px}.serv-lista div+div{padding-left:0;border-left:0;border-top:1px solid var(--linha);padding-top:24px}}
+.nums{background:var(--verm);color:#fff;padding:110px 0}
+.nums .w{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.nums .w>div{padding:0 26px;border-left:1px solid rgba(255,255,255,.3)}
+.nums .w>div:first-child{border-left:0;padding-left:0}
+.nums b{display:block;font:400 clamp(64px,8vw,132px)/.9 var(--disp)}
+.nums b small{font-size:.45em}
+.nums strong{display:block;font-size:18px;font-weight:800;margin:18px 0 6px}
+.nums span{font-size:14px;color:#FFD9DB}
+.nums b span{font-size:inherit;color:inherit}
+@media(max-width:860px){.nums{padding:80px 0}.nums .w{grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 0}.nums .w>div:nth-child(3){border-left:0;padding-left:0}.nums .w>div{padding:0 16px}}
 </style>
-<section class="secao serv">
+<section class="nums escuro" aria-label="Condições da loja">
   <div class="w">
-    <div class="titulo-secao"><h2>Depois da compra, a gente continua perto</h2><a href="/servicos/">Todos os serviços</a></div>
-    <div class="serv-lista">
-      {servicos.slice(0, 3).map(s => <div><h3>{s.nome}</h3><p>{s.texto}</p></div>)}
-    </div>
+    {numeros.map(([n, suf, b]) => <div data-rev><b><span data-conta={n}>{n}</span><small>{suf}</small></b><strong>{b.titulo}</strong><span>{b.texto}</span></div>)}
   </div>
 </section>
 
+<!-- 6. PASSOS -->
 <style>
-.visite .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
-.visite img{width:100%;aspect-ratio:1/1;object-fit:cover}
-.visite dl{margin:24px 0;display:grid;gap:14px}
-.visite dt{font-size:13px;color:var(--cinza)}
-.visite dd{margin:0;font-size:18px}
-.visite .acao{display:flex;flex-wrap:wrap;gap:12px}
-@media(max-width:860px){.visite .w{grid-template-columns:minmax(0,1fr)}.visite img{aspect-ratio:4/3}}
+.etapas{padding:130px 0}
+.etapas h2{font-size:clamp(46px,6vw,92px);max-width:10em}
+.etapas ol{list-style:none;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;counter-reset:e}
+.etapas li{counter-increment:e;position:relative;padding:34px 26px 30px;background:#fff;min-height:270px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;transition:background .35s,color .35s}
+.etapas li:hover{background:var(--tinta);color:#fff}
+.etapas li::before{content:"0" counter(e);position:absolute;top:18px;right:20px;font:400 110px/1 var(--disp);color:var(--verm);opacity:.9}
+.etapas strong{font:400 34px/1 var(--disp);text-transform:uppercase;margin-bottom:10px}
+.etapas span{font-size:15px;opacity:.75}
+.etapas .acao{margin-top:44px}
+@media(max-width:1000px){.etapas ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.etapas{padding:90px 0}.etapas ol{grid-template-columns:minmax(0,1fr)}.etapas li{min-height:0;padding:96px 22px 26px}.etapas li::before{font-size:72px;left:22px;right:auto;top:18px}.etapas .bt{width:100%}}
 </style>
-<section class="secao visite">
+<section class="etapas">
   <div class="w">
-    <div>
-      <h2>Venha provar pessoalmente</h2>
-      <dl>
-        <div><dt>Endereço</dt><dd>{loja.endereco} — {loja.bairroCidade}</dd></div>
-        {loja.horarios.slice(0, 2).map(h => <div><dt>{h.dias}</dt><dd>{h.faixas}</dd></div>)}
-        <div><dt>Agora</dt><dd data-status></dd></div>
-      </dl>
+    <span class="sobre" data-rev>Óculos de grau</span>
+    <h2 data-rev>Do celular <em>ao seu rosto</em> em 4 passos</h2>
+    <ol>{passos.map(([t, d], i) => <li data-rev style={`transition-delay:${i * 90}ms`}><strong>{t}</strong><span>{d}</span></li>)}</ol>
+    <div class="acao" data-rev><button class="bt bt-wa" type="button" data-wa="receita" set:html={wa + 'Mandar minha receita'}></button></div>
+  </div>
+</section>
+
+<!-- 7. VISITE -->
+<style>
+.visita{background:#0B0B0B;color:#fff;padding:130px 0}
+.visita .w{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:80px;align-items:end}
+.visita h2{font-size:clamp(50px,7.4vw,124px)}
+.visita dl{margin:0;display:grid}
+.visita dl div{display:flex;justify-content:space-between;gap:16px;padding:18px 0;border-top:1px solid #2a2a2a;font-size:17px}
+.visita dt{color:#A39C92}
+.visita dd{margin:0;text-align:right;font-weight:600}
+.visita .acao{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+@media(max-width:900px){.visita{padding:90px 0}.visita .w{grid-template-columns:minmax(0,1fr);gap:40px}.visita .bt{flex:1 1 100%}}
+</style>
+<section class="visita escuro">
+  <div class="w">
+    <div data-rev>
+      <span class="sobre">Visite a loja</span>
+      <h2>Av. Presidente Vargas, <em>1834</em></h2>
       <div class="acao">
         <a class="bt bt-pri" href={loja.mapsUrl} target="_blank" rel="noopener">Como chegar</a>
-        <button class="bt bt-linha" type="button" data-wa="visita">Avisar que vou passar</button>
+        <button class="bt bt-vazado" type="button" data-wa="visita">Avisar que vou passar</button>
       </div>
     </div>
-    <img src="/img/orient-vitrine.jpg" alt="Vitrine de relógios na Ótica Kairós" loading="lazy">
+    <dl data-rev>
+      <div><dt>Endereço</dt><dd>Centro, Esteio/RS</dd></div>
+      {loja.horarios.map(h => <div><dt>{h.dias}</dt><dd>{h.faixas}</dd></div>)}
+      <div><dt>Agora</dt><dd data-status></dd></div>
+    </dl>
   </div>
 </section>
+
+<!-- 8. CHAMADA FINAL -->
+<style>
+.final{background:var(--verm);color:#fff;text-align:center;padding:120px 0;position:relative;overflow:hidden}
+.final::before{content:"Kairós";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:400 34vw/1 var(--disp);text-transform:uppercase;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.16);white-space:nowrap}
+.final .w{position:relative}
+.final h2{max-width:12em;margin:0 auto;font-size:clamp(46px,6.4vw,100px)}
+.final h2 em{color:#111}
+.final p{font-size:19px;margin:22px auto 34px;max-width:32em;color:#FFE3E4}
+.final .bt{background:#fff;color:var(--tinta)}.final .bt svg{fill:var(--wa)}
+@media(max-width:600px){.final{padding:90px 0}.final .bt{width:100%}}
+</style>
+<section class="final escuro">
+  <div class="w" data-rev>
+    <h2>Mande a receita, <em>a gente resolve</em></h2>
+    <p>Indicamos as lentes certas para o seu grau e passamos o valor completo pelo WhatsApp.</p>
+    <button class="bt" type="button" data-wa="receita" set:html={wa + 'Pedir orçamento'}></button>
+  </div>
+</section>
+
+<style is:global>
+[data-rev]{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+[data-rev].vis{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){[data-rev]{opacity:1;transform:none}}
+</style>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lim = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const suave = t => t * t * (3 - 2 * t);
+const faixa = (p, a, b) => suave(lim((p - a) / (b - a)));
+
+// --- aparecer ao rolar
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } }), { threshold: 0.15 });
+$$('[data-rev]').forEach(el => io.observe(el));
+
+// --- contadores
+const ioN = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; ioN.unobserve(e.target);
+  const fim = +e.target.dataset.conta, t0 = performance.now();
+  const passo = t => { const k = lim((t - t0) / 1400); e.target.textContent = Math.round(fim * suave(k)); if (k < 1) requestAnimationFrame(passo); };
+  if (!calmo) requestAnimationFrame(passo);
+}), { threshold: 0.6 });
+$$('[data-conta]').forEach(el => io && ioN.observe(el));
+
+// --- abertura 3D
+const ab = $('[data-abertura]'), canvas = $('[data-vitrine]'), gig = $('[data-gigante]'), cenas = $$('[data-cena]'), prog = $('[data-prog]'), rolar = $('[data-rolar]');
+const celular = () => innerWidth <= 860;
+// quadros-chave: p, yaw, pitch, x, y, larg
+const chaves = () => celular()
+  ? [[0, -0.5, 0.18, .5, .3, .84], [.3, 0.05, 0.06, .5, .3, .84], [.48, 1.2, 0.0, .5, .3, .7], [.62, 0.2, 0.05, .5, .32, .8], [.72, 0.0, 0.05, .5, .32, .84], [.94, -6.58, -0.05, .5, .32, .86], [1, -6.28, 0.02, .5, .32, .86]]
+  : [[0, -0.45, 0.16, .64, .33, .44], [.28, 0.05, 0.06, .6, .34, .44], [.48, 1.2, 0.0, .3, .48, .42], [.62, 0.2, 0.05, .5, .48, .42], [.72, 0.0, 0.05, .68, .48, .42], [.94, -6.58, -0.05, .68, .48, .44], [1, -6.28, 0.02, .68, .48, .44]];
+function interp(p) {
+  const k = chaves();
+  let i = 0; while (i < k.length - 2 && p > k[i + 1][0]) i++;
+  const a = k[i], b = k[i + 1], t = suave(lim((p - a[0]) / (b[0] - a[0])));
+  const v = j => a[j] + (b[j] - a[j]) * t;
+  return { yaw: v(1), pitch: v(2), x: v(3), y: v(4), larg: v(5) };
+}
+let vit = null, alvo = 0, atual = 0, ativo = true;
+function progresso() { const r = ab.getBoundingClientRect(); return lim(-r.top / (r.height - innerHeight)); }
+function cenasUpd(p) {
+  const vis = [faixa(p, -1, 0) * (1 - faixa(p, .2, .28)), faixa(p, .3, .38) * (1 - faixa(p, .58, .64)), faixa(p, .66, .74)];
+  cenas.forEach((c, i) => { c.style.opacity = vis[i]; c.style.visibility = vis[i] > 0.01 ? 'visible' : 'hidden'; c.style.translate = `0 ${(1 - vis[i]) * 30}px`; });
+  gig.style.transform = `translate(-50%,-50%) scale(${1 + p * 0.35})`;
+  gig.style.opacity = 1 - p * 0.5;
+  prog.style.width = p * 100 + '%';
+  rolar.style.opacity = 1 - faixa(p, 0, .06);
+}
+function quadro(t) {
+  if (!ativo) return;
+  alvo = progresso();
+  atual += (alvo - atual) * (calmo ? 1 : 0.12);
+  cenasUpd(atual);
+  if (vit) { const q = interp(atual); vit.pose({ ...q, yaw: q.yaw + (calmo ? 0 : Math.sin(t / 1600) * 0.06), pitch: q.pitch + (calmo ? 0 : Math.sin(t / 2100) * 0.03) }); }
+  requestAnimationFrame(quadro);
+}
+new IntersectionObserver(([e]) => { const era = ativo; ativo = e.isIntersecting; document.body.classList.toggle('na-abertura', ativo); if (ativo && !era) requestAnimationFrame(quadro); }).observe(ab);
+requestAnimationFrame(quadro);
+import('../lib/vitrine3d.js').then(m => m.criarVitrine(canvas, '/modelos/exemplos/ex-aviador-dourado.json')).then(v => { vit = v; canvas.classList.add('pronto'); addEventListener('resize', () => v.tamanho()); }).catch(() => {});
+
+// --- coleção horizontal
+const col = $('[data-colecao]'), trilho = $('[data-trilho]'), cprog = $('[data-colecao-prog]');
+let dist = 0;
+function medir() { dist = Math.max(0, trilho.scrollWidth - innerWidth); col.style.height = `calc(100svh + ${dist}px)`; }
+medir(); addEventListener('resize', medir); addEventListener('load', medir);
+function colUpd() {
+  const r = col.getBoundingClientRect(), p = lim(-r.top / Math.max(1, r.height - innerHeight));
+  trilho.style.transform = `translate3d(${-p * dist}px,0,0)`; cprog.style.width = p * 100 + '%';
+}
+addEventListener('scroll', colUpd, { passive: true }); colUpd();
+
+// --- celular do provador
+const nr = $$('[data-no-rosto]'), mi = $$('[data-mini]'); let ix = 0;
+if (!calmo) setInterval(() => { nr[ix].classList.remove('on'); mi[ix].classList.remove('on'); ix = (ix + 1) % nr.length; nr[ix].classList.add('on'); mi[ix].classList.add('on'); }, 2200);
+
+// --- relógio
+const most = $('[data-mostrador]');
+for (let i = 0; i < 12; i++) { const m = document.createElement('i'); m.className = 'marcador' + (i % 3 ? '' : ' g'); m.style.transform = `rotate(${i * 30}deg) translateY(-116px)`; most.prepend(m); }
+const [ph, pm, ps] = ['[data-h]', '[data-m]', '[data-s]'].map(s => $(s));
+function hora() {
+  const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })), ms = Date.now() % 1000;
+  const s = d.getSeconds() + ms / 1000, m = d.getMinutes() + s / 60, h = (d.getHours() % 12) + m / 60;
+  ph.style.transform = `rotate(${h * 30}deg)`; pm.style.transform = `rotate(${m * 6}deg)`; ps.style.transform = `rotate(${s * 6}deg)`;
+  requestAnimationFrame(hora);
+}
+hora();
+</script>
 
 </Base>

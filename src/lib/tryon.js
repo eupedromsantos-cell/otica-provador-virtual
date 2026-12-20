@@ -5,7 +5,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 
 const V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 
-export function createTryOn(canvas) {
+export function createTryOn(canvas, { vitrine = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -26,6 +26,7 @@ export function createTryOn(canvas) {
 
   // cabeça invisível: só grava profundidade, escondendo o que fica atrás dela
   const occMat = new THREE.MeshBasicMaterial({ colorWrite: false });
+  if (!vitrine) {
   const skull = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), occMat);
   skull.scale.set(64, 98, 96); skull.position.set(0, 12, -92); skull.renderOrder = -1; head.add(skull);
   const face = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), occMat);
@@ -33,6 +34,7 @@ export function createTryOn(canvas) {
   for (const s of [-1, 1]) {   // orelhas: escondem a ponta da haste atrás delas
     const ear = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), occMat);
     ear.scale.set(9, 20, 15); ear.position.set(s * 70, -22, -94); ear.renderOrder = -1; head.add(ear);
+  }
   }
 
   const loader = new THREE.TextureLoader();
@@ -138,5 +140,5 @@ export function createTryOn(canvas) {
   function hide() { head.visible = false; }
   function setLight(lum) { renderer.toneMappingExposure = Math.max(0.6, Math.min(1.1, 0.45 + lum * 0.8)); }
   function render() { renderer.render(scene, camera); }
-  return { setModel, resize, setPose, hide, render, setLight, get model() { return model; } };
+  return { setModel, resize, setPose, hide, render, setLight, head, renderer, get model() { return model; } };
 }
