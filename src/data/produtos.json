@@ -1,0 +1,302 @@
+{
+ "produtos": [
+  {
+   "slug": "armani-exchange-ax4124su",
+   "nome": "AX4124SU",
+   "marca": "Armani Exchange",
+   "tipo": "sol",
+   "formato": "retangular",
+   "material": "Acetato",
+   "cor": "Verde fosco com lente espelhada rosé",
+   "descricao": "Óculos de sol em acetato verde fosco, com lente espelhada rosé.",
+   "fotos": [
+    "/modelos/ax4124su.png"
+   ],
+   "fundoBranco": true,
+   "situacao": "disponivel",
+   "preco": null,
+   "destaque": true,
+   "novo": false,
+   "exemplo": false,
+   "modelo3d": "/modelos/ax4124su.json",
+   "ajuste3d": 1.1
+  },
+  {
+   "slug": "lacoste-oculos-de-sol",
+   "nome": "Óculos de sol",
+   "marca": "Lacoste",
+   "tipo": "sol",
+   "formato": "",
+   "material": "Acetato",
+   "cor": "Vários modelos na loja",
+   "descricao": "Modelos gatinho e redondo em tons translúcidos. Foto tirada na loja: pergunte quais modelos e cores estão disponíveis.",
+   "fotos": [
+    "/img/lacoste.jpg"
+   ],
+   "situacao": "disponivel",
+   "preco": null,
+   "destaque": true,
+   "novo": false,
+   "exemplo": false
+  },
+  {
+   "slug": "guess-armacao-tartaruga",
+   "nome": "Armação tartaruga",
+   "marca": "Guess",
+   "tipo": "grau",
+   "formato": "quadrado",
+   "material": "Acetato",
+   "cor": "Tartaruga mel",
+   "descricao": "Armação de grau em acetato tartaruga mel, formato quadrado.",
+   "fotos": [
+    "/img/guess-tartaruga.jpg"
+   ],
+   "situacao": "disponivel",
+   "preco": null,
+   "destaque": true,
+   "novo": false,
+   "exemplo": false
+  },
+  {
+   "slug": "guess-armacao-vermelha",
+   "nome": "Armação vermelha",
+   "marca": "Guess",
+   "tipo": "grau",
+   "formato": "",
+   "material": "Acetato",
+   "cor": "Vermelho",
+   "descricao": "Armação de grau vermelha, com o triângulo Guess na haste.",
+   "fotos": [
+    "/img/guess-vermelho.jpg"
+   ],
+   "situacao": "disponivel",
+   "preco": null,
+   "destaque": true,
+   "novo": false,
+   "exemplo": false
+  },
+  {
+   "slug": "colcci-armacoes",
+   "nome": "Armações",
+   "marca": "Colcci",
+   "tipo": "grau",
+   "formato": "",
+   "material": "Metal e acetato",
+   "cor": "Vários modelos na loja",
+   "descricao": "Armações de grau em metal e acetato translúcido. Foto tirada na loja: pergunte quais modelos estão disponíveis.",
+   "fotos": [
+    "/img/colcci.jpg"
+   ],
+   "situacao": "disponivel",
+   "preco": null,
+   "destaque": false,
+   "novo": false,
+   "exemplo": false
+  },
+  {
+   "slug": "orient-relogios",
+   "nome": "Relógios",
+   "marca": "Orient",
+   "tipo": "relogio",
+   "formato": "",
+   "material": "",
+   "cor": "Vários modelos na loja",
+   "descricao": "Relógios Orient na vitrine da loja. Pergunte quais modelos estão disponíveis.",
+   "fotos": [
+    "/img/orient.jpg",
+    "/img/orient-vitrine.jpg"
+   ],
+   "situacao": "disponivel",
+   "preco": null,
+   "destaque": false,
+   "novo": false,
+   "exemplo": false
+  },
+  {
+   "slug": "technos-relogios",
+   "nome": "Relógios",
+   "marca": "Technos",
+   "tipo": "relogio",
+   "formato": "",
+   "material": "",
+   "cor": "Vários modelos na loja",
+   "descricao": "Relógios Technos na vitrine da loja. Pergunte quais modelos estão disponíveis.",
+   "fotos": [
+    "/img/relogios.jpg"
+   ],
+   "situacao": "disponivel",
+   "preco": null,
+   "destaque": false,
+   "novo": false,
+   "exemplo": false
+  },
+  {
+   "slug": "ex-quadrada-preta",
+   "nome": "Quadrada preta",
+   "marca": "Exemplo",
+   "tipo": "grau",
+   "formato": "quadrado",
+   "material": "Acetato",
+   "cor": "Preto",
+   "descricao": "Acetato preto, formato quadrado clássico. Armação de grau. Modelo de exemplo para testar o provador.",
+   "fotos": [
+    "/modelos/exemplos/ex-quadrada-preta.png"
+   ],
+   "fundoBranco": true,
+   "situacao": "disponivel",
+   "preco": null,
+   "destaque": false,
+   "novo": false,
+   "exemplo": true,
+   "modelo3d": "/modelos/exemplos/ex-quadrada-preta.json",
+   "ajuste3d": 1.08
+  },
+  {
+   "slug": "ex-redonda-dourada",
+   "nome": "Redonda dourada",
+   "marca": "Exemplo",
+   "tipo": "grau",
+   "formato": "redondo",
+   "material": "Metal",
+   "cor": "Dourado",
+   "descricao": "Metal fino dourado, lente redonda. Armação de grau. Modelo de exemplo para testar o provador.",
+   "fotos": [
+    "/modelos/exemplos/ex-redonda-dourada.png"
+   ],
+   "fundoBranco": true,
+   "situacao": "disponivel",
+   "preco": null,
+   "destaque": false,
+   "novo": false,
+   "exemplo": true,
+   "modelo3d": "/modelos/exemplos/ex-redonda-dourada.json",
+   "ajuste3d": 1.08
+  },
+  {
+   "slug": "ex-gatinho-tartaruga",
+   "nome": "Gatinho tartaruga",
+   "marca": "Exemplo",
+   "tipo": "grau",
+   "formato": "gatinho",
+   "material": "Acetato",
+   "cor": "Tartaruga",
+   "descricao": "Acetato tartaruga com o canto de cima puxado. Armação de grau. Modelo de exemplo para testar o provador.",
+   "fotos": [
+    "/modelos/exemplos/ex-gatinho-tartaruga.png"
+   ],
+   "fundoBranco": true,
+   "situacao": "disponivel",
+   "preco": null,
+   "destaque": false,
+   "novo": false,
+   "exemplo": true,
+   "modelo3d": "/modelos/exemplos/ex-gatinho-tartaruga.json",
+   "ajuste3d": 1.08
+  },
+  {
+   "slug": "ex-aviador-dourado",
+   "nome": "Aviador dourado",
+   "marca": "Exemplo",
+   "tipo": "sol",
+   "formato": "aviador",
+   "material": "Metal",
+   "cor": "Dourado com lente verde",
+   "descricao": "Metal dourado com ponte dupla e lente verde. Óculos de sol. Modelo de exemplo para testar o provador.",
+   "fotos": [
+    "/modelos/exemplos/ex-aviador-dourado.png"
+   ],
+   "fundoBranco": true,
+   "situacao": "disponivel",
+   "preco": null,
+   "destaque": false,
+   "novo": false,
+   "exemplo": true,
+   "modelo3d": "/modelos/exemplos/ex-aviador-dourado.json",
+   "ajuste3d": 1.08
+  },
+  {
+   "slug": "ex-hexagonal-prata",
+   "nome": "Hexagonal prata",
+   "marca": "Exemplo",
+   "tipo": "grau",
+   "formato": "hexagonal",
+   "material": "Metal",
+   "cor": "Prata",
+   "descricao": "Metal prateado, lente hexagonal moderna. Armação de grau. Modelo de exemplo para testar o provador.",
+   "fotos": [
+    "/modelos/exemplos/ex-hexagonal-prata.png"
+   ],
+   "fundoBranco": true,
+   "situacao": "disponivel",
+   "preco": null,
+   "destaque": false,
+   "novo": false,
+   "exemplo": true,
+   "modelo3d": "/modelos/exemplos/ex-hexagonal-prata.json",
+   "ajuste3d": 1.08
+  },
+  {
+   "slug": "ex-retangular-cristal",
+   "nome": "Retangular cristal",
+   "marca": "Exemplo",
+   "tipo": "grau",
+   "formato": "retangular",
+   "material": "Acetato",
+   "cor": "Cristal",
+   "descricao": "Acetato transparente, formato retangular discreto. Armação de grau. Modelo de exemplo para testar o provador.",
+   "fotos": [
+    "/modelos/exemplos/ex-retangular-cristal.png"
+   ],
+   "fundoBranco": true,
+   "situacao": "disponivel",
+   "preco": null,
+   "destaque": false,
+   "novo": false,
+   "exemplo": true,
+   "modelo3d": "/modelos/exemplos/ex-retangular-cristal.json",
+   "ajuste3d": 1.08
+  },
+  {
+   "slug": "ex-grande-vermelha",
+   "nome": "Grande vermelha",
+   "marca": "Exemplo",
+   "tipo": "sol",
+   "formato": "quadrado",
+   "material": "Acetato",
+   "cor": "Vermelho com lente fumê",
+   "descricao": "Acetato vermelho, quadrado oversized com lente fumê. Óculos de sol. Modelo de exemplo para testar o provador.",
+   "fotos": [
+    "/modelos/exemplos/ex-grande-vermelha.png"
+   ],
+   "fundoBranco": true,
+   "situacao": "disponivel",
+   "preco": null,
+   "destaque": false,
+   "novo": false,
+   "exemplo": true,
+   "modelo3d": "/modelos/exemplos/ex-grande-vermelha.json",
+   "ajuste3d": 1.08
+  },
+  {
+   "slug": "ex-redonda-tartaruga-sol",
+   "nome": "Redonda tartaruga",
+   "marca": "Exemplo",
+   "tipo": "sol",
+   "formato": "redondo",
+   "material": "Acetato",
+   "cor": "Tartaruga com lente marrom",
+   "descricao": "Acetato tartaruga com lente marrom. Óculos de sol. Modelo de exemplo para testar o provador.",
+   "fotos": [
+    "/modelos/exemplos/ex-redonda-tartaruga-sol.png"
+   ],
+   "fundoBranco": true,
+   "situacao": "disponivel",
+   "preco": null,
+   "destaque": false,
+   "novo": false,
+   "exemplo": true,
+   "modelo3d": "/modelos/exemplos/ex-redonda-tartaruga-sol.json",
+   "ajuste3d": 1.08
+  }
+ ]
+}

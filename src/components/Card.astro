@@ -1,0 +1,46 @@
+---
+interface Props { p: any; prioridade?: boolean }
+const { p, prioridade = false } = Astro.props;
+const tipoNome = { grau: 'Óculos de grau', sol: 'Óculos de sol', relogio: 'Relógio' }[p.tipo] || '';
+const marca = p.exemplo ? 'Exemplo para teste' : p.marca;
+const favoritavel = !p.exemplo && p.tipo !== 'relogio';
+const meta = [tipoNome !== p.nome ? tipoNome : '', p.cor && !/vários/i.test(p.cor) ? p.cor : ''].filter(Boolean).join(' · ');
+const selo = p.situacao === 'esgotado' ? 'Esgotado' : p.situacao === 'encomenda' ? 'Sob encomenda' : p.novo ? 'Novo' : '';
+---
+<article class="card" data-tipo={p.tipo} data-formato={p.formato || ''} data-marca={p.marca} data-3d={p.modelo3d ? '1' : ''}>
+  <a class="card-foto" class:list={[{ contido: p.fundoBranco }]} href={`/produto/${p.slug}/`} tabindex="-1" aria-hidden="true">
+    <img src={p.fotos[0]} alt="" loading={prioridade ? 'eager' : 'lazy'} decoding="async">
+  </a>
+  {selo && <span class="card-selo">{selo}</span>}
+  {favoritavel && <button class="card-fav" type="button" data-fav={p.slug} data-nome={`${p.marca} ${p.nome}`} aria-pressed="false" aria-label={`Adicionar aos favoritos: ${p.marca} ${p.nome}`}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.3-8.6C1.2 8.6 2.9 5 6.3 5c2 0 3.3 1.1 3.9 2 .6-.9 1.9-2 3.9-2 3.4 0 5.1 3.6 3.6 6.4C19 15.6 12 20 12 20z"/></svg>
+  </button>}
+  <div class="card-tx">
+    <span class="card-marca" class:list={[{ ex: p.exemplo }]}>{marca}</span>
+    <h3><a href={`/produto/${p.slug}/`}>{p.nome}</a></h3>
+    {meta && <span class="card-meta">{meta}</span>}
+    <span class="card-preco">{p.preco ? `R$ ${p.preco}` : 'Consulte o valor'}</span>
+    {p.modelo3d && <a class="card-provar" href={`/produto/${p.slug}/#provar`}>Experimentar no rosto</a>}
+  </div>
+</article>
+
+<style>
+.card{position:relative;display:flex;flex-direction:column}
+.card-foto{display:block;aspect-ratio:4/3;background:var(--papel2);overflow:hidden}
+.card-foto img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.card-foto.contido img{object-fit:contain;padding:12%}
+.card:hover .card-foto img{transform:scale(1.03)}
+.card-fav{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.card-fav svg{width:24px;height:24px;fill:rgba(246,243,238,.85);stroke:var(--tinta);stroke-width:1.5}
+.card-fav[aria-pressed=true] svg{fill:var(--verm);stroke:var(--verm)}
+.card-tx{display:flex;flex-direction:column;gap:2px;padding:14px 2px 0}
+.card-marca{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cinza)}
+.card-marca.ex{color:var(--tinta);background:var(--papel2);padding:2px 6px;align-self:start}
+.card-selo{position:absolute;top:10px;left:10px;z-index:1;background:var(--tinta);color:#fff;font-size:12px;font-weight:600;padding:3px 8px}
+.card h3{font:600 17px/1.3 var(--sans);letter-spacing:0}
+.card h3 a{text-decoration:none}.card h3 a::after{content:"";position:absolute;inset:0;z-index:0}
+.card-meta{font-size:14px;color:var(--cinza)}
+.card-preco{font-size:15px;margin-top:4px}
+.card-provar{position:relative;z-index:1;margin-top:8px;font-size:14px;font-weight:600;color:var(--verm);text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
+.card-fav{z-index:1}
+</style>

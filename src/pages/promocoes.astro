@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import { promocoes } from '../data/promocoes.json';
+import { produtos } from '../data/produtos.json';
+---
+<Base titulo="Promoções" descricao="Promoções da Ótica Kairós em Esteio: óculos de grau, de sol e relógios." pagina="promocoes">
+<style>
+.pr{padding-top:48px;padding-bottom:80px}
+.pr>p{color:var(--cinza);margin:12px 0 32px;max-width:36em}
+.promo{border-top:2px solid var(--tinta);padding:24px 0 40px}
+.promo p{color:var(--cinza);margin:8px 0 20px}
+.grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 20px}
+@media(max-width:900px){.grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}}
+.vazio{display:grid;gap:16px;justify-items:start;border-top:1px solid var(--linha);padding-top:28px}
+</style>
+<div class="w pr">
+  <h1>Promoções</h1>
+  {promocoes.length > 0 && <p>Condições válidas na loja e pelo WhatsApp, enquanto durar o estoque.</p>}
+  <div data-promos>
+    {promocoes.map(pm => (
+      <section class="promo" data-fim={pm.validade || ''}>
+        <h2>{pm.titulo}</h2>
+        <p>{pm.regras}{pm.validade && ` Válida até ${pm.validade.split('-').reverse().join('/')}.`}</p>
+        <div class="grade">{produtos.filter(p => (pm.produtos || []).includes(p.slug)).map(p => <Card p={p} />)}</div>
+      </section>
+    ))}
+  </div>
+  <div class="vazio" data-vazio hidden={promocoes.length > 0}>
+    <h2 style="font-size:28px">Nenhuma promoção no momento</h2>
+    <p class="nota">Quer saber quando tiver? Peça pelo WhatsApp e a loja avisa você.</p>
+    <button class="bt bt-wa" type="button" data-promo>Quero saber das próximas promoções</button>
+  </div>
+</div>
+<script>
+import { abrirWhatsApp } from '../lib/kairos.js';
+const hoje = new Date().toISOString().slice(0, 10);
+let vivas = 0;
+document.querySelectorAll('[data-fim]').forEach(s => { if (s.dataset.fim && s.dataset.fim < hoje) s.hidden = true; else vivas++; });
+document.querySelector('[data-vazio]').hidden = vivas > 0;
+document.querySelector('[data-promo]')?.addEventListener('click', () => abrirWhatsApp('promo'));
+</script>
+</Base>

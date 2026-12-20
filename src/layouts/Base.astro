@@ -1,0 +1,309 @@
+---
+import '@fontsource/archivo/400.css';
+import '@fontsource/archivo/600.css';
+import '@fontsource/archivo/700.css';
+import '@fontsource/newsreader/400.css';
+import '@fontsource/newsreader/500.css';
+import loja from '../data/loja.json';
+import { produtos } from '../data/produtos.json';
+
+interface Props { titulo: string; descricao?: string; imagem?: string; pagina?: string; semFlutuante?: boolean; naoIndexar?: boolean }
+const { titulo, descricao = loja.descricao, imagem = '/img/loja.jpg', pagina = '', semFlutuante = false, naoIndexar = false } = Astro.props;
+const tituloCompleto = titulo === loja.nome ? `${loja.nome} · Esteio/RS` : `${titulo} · ${loja.nome}`;
+const url = new URL(Astro.url.pathname, Astro.site ?? 'https://oticakairos.com');
+const mini = produtos.map(p => ({ slug: p.slug, nome: p.nome, marca: p.marca, cor: p.cor, foto: p.fotos[0], tipo: p.tipo, exemplo: p.exemplo, fundoBranco: !!p.fundoBranco }));
+const assuntos = ['lentes', 'armações', 'marcas', 'preços', 'disponibilidade', 'garantias', 'prazos', 'serviços'];
+const nav = [
+  ['Óculos de grau', '/catalogo/?tipo=grau', 'grau'],
+  ['Óculos de sol', '/catalogo/?tipo=sol', 'sol'],
+  ['Relógios', '/catalogo/?tipo=relogio', 'relogio'],
+  ['Provador', '/provador/', 'provador'],
+  ['Serviços', '/servicos/', 'servicos'],
+  ['A loja', '/a-loja/', 'loja'],
+];
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Optician', name: loja.nome, image: new URL('/img/loja.jpg', url).href,
+  telephone: loja.telefoneLink, url: url.origin,
+  address: { '@type': 'PostalAddress', streetAddress: loja.endereco, addressLocality: 'Esteio', addressRegion: 'RS', addressCountry: 'BR' },
+  openingHoursSpecification: loja.horarios.flatMap(h => h.periodos.map(([a, b]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: h.diasSemana.map(d => ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d]), opens: a, closes: b }))),
+  sameAs: [`https://www.instagram.com/${loja.instagram}/`],
+};
+---
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{tituloCompleto}</title>
+<meta name="description" content={descricao}>
+{naoIndexar ? <meta name="robots" content="noindex"> : <link rel="canonical" href={url.href}>}
+<meta property="og:type" content="website">
+<meta property="og:title" content={tituloCompleto}>
+<meta property="og:description" content={descricao}>
+<meta property="og:image" content={new URL(imagem, url).href}>
+<meta property="og:url" content={url.href}>
+<meta property="og:locale" content="pt_BR">
+<meta name="theme-color" content="#F6F3EE">
+<link rel="icon" href="/img/icon.png">
+<link rel="apple-touch-icon" href="/img/icon.png">
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</head>
+<body data-pagina={pagina} class:list={[{ 'sem-flutuante': semFlutuante }]}>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<div class="faixa"><div class="w">
+  <span>{loja.endereco} · Esteio</span>
+  <span class="status" data-status></span>
+</div></div>
+
+<header class="cab">
+  <div class="w">
+    <a class="marca" href="/" aria-label="Ótica Kairós, início"><img src="/img/logo.png" alt="" width="40" height="40"><span>Ótica Kairós</span></a>
+    <nav class="nav" aria-label="Principal">
+      {nav.map(([t, h, k]) => <a href={h} aria-current={pagina === k ? 'page' : undefined}>{t}</a>)}
+    </nav>
+    <div class="acoes">
+      <a class="ic fav-link" href="/favoritos/" aria-label="Favoritos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.3-8.6C1.2 8.6 2.9 5 6.3 5c2 0 3.3 1.1 3.9 2 .6-.9 1.9-2 3.9-2 3.4 0 5.1 3.6 3.6 6.4C19 15.6 12 20 12 20z"/></svg>
+        <span class="cont" data-fav-cont hidden></span>
+      </a>
+      <button class="bt bt-wa so-pc" type="button" data-abrir-duvidas><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.2 21.8l4.9-1.3A9.8 9.8 0 1 0 12 2.2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .3-3.2-.7a11 11 0 0 1-4.4-3.9c-.4-.6-1-1.6-1-2.7s.6-1.7.8-1.9c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6a8 8 0 0 0 1.5 1.8 7 7 0 0 0 2.1 1.3c.3.1.4.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>WhatsApp</button>
+      <button class="ic so-cel" type="button" data-abrir-menu aria-label="Abrir menu" aria-expanded="false" aria-controls="gaveta">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog class="gaveta" id="gaveta" aria-label="Menu">
+  <div class="gaveta-topo">
+    <span class="marca"><img src="/img/logo.png" alt="" width="32" height="32"><span>Ótica Kairós</span></span>
+    <button class="ic" type="button" data-fechar aria-label="Fechar menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="gaveta-atalhos">
+    <button class="bt bt-wa" type="button" data-abrir-duvidas>Falar no WhatsApp</button>
+    <a class="bt bt-linha" href={loja.mapsUrl} target="_blank" rel="noopener">Como chegar</a>
+  </div>
+  <nav aria-label="Menu do celular">
+    {nav.map(([t, h]) => <a href={h}>{t}</a>)}
+    <a href="/favoritos/">Meus favoritos</a>
+    <a href="/promocoes/">Promoções</a>
+  </nav>
+</dialog>
+
+<main id="conteudo"><slot /></main>
+
+<footer class="rod">
+  <div class="w">
+    <div>
+      <span class="marca"><img src="/img/logo.png" alt="" width="36" height="36"><span>Ótica Kairós</span></span>
+      <p>{loja.descricao}</p>
+    </div>
+    <div>
+      <h2>Loja</h2>
+      <p>{loja.endereco}<br>{loja.bairroCidade}</p>
+      <p>Telefone {loja.telefone}<br>WhatsApp {loja.whatsappTexto}</p>
+    </div>
+    <div>
+      <h2>Horário</h2>
+      {loja.horarios.map(h => <p class="h">{h.dias}<br><span>{h.faixas}</span></p>)}
+    </div>
+    <div>
+      <h2>Navegue</h2>
+      <p class="links">
+        <a href="/catalogo/">Catálogo</a><a href="/promocoes/">Promoções</a><a href="/servicos/">Serviços</a>
+        <a href="/a-loja/">A loja</a><a href={`https://www.instagram.com/${loja.instagram}/`} target="_blank" rel="noopener">Instagram @{loja.instagram}</a>
+        <a href="/privacidade/">Privacidade</a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<button class="flutuante" type="button" data-abrir-duvidas aria-label="Tirar dúvida no WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.2 21.8l4.9-1.3A9.8 9.8 0 1 0 12 2.2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .3-3.2-.7a11 11 0 0 1-4.4-3.9c-.4-.6-1-1.6-1-2.7s.6-1.7.8-1.9c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6a8 8 0 0 0 1.5 1.8 7 7 0 0 0 2.1 1.3c.3.1.4.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>
+  <span>Dúvidas?</span>
+</button>
+
+<dialog class="folha" id="duvidas" aria-labelledby="duvidas-t">
+  <div class="folha-cab">
+    <h2 id="duvidas-t">Ficou com alguma dúvida?</h2>
+    <button class="ic" type="button" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <p>Escolha o assunto e a conversa abre no WhatsApp com a mensagem pronta.</p>
+  <div class="assuntos">
+    {assuntos.map(a => <button type="button" class="chip" data-assunto={a}>{a[0].toUpperCase() + a.slice(1)}</button>)}
+  </div>
+  <button type="button" class="bt bt-linha largo" data-wa="E">Não sei qual modelo combina comigo</button>
+  <p class="nota" data-fora-horario hidden></p>
+</dialog>
+
+<dialog class="folha" id="cheio" aria-labelledby="cheio-t">
+  <div class="folha-cab">
+    <h2 id="cheio-t">Você já tem 3 favoritos</h2>
+    <button class="ic" type="button" data-fechar aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <p>A reserva aceita até 3 armações. Toque em uma para trocar pela nova.</p>
+  <ul class="troca" data-troca></ul>
+</dialog>
+
+<div class="aviso" role="status" aria-live="polite" data-aviso hidden></div>
+
+<script type="application/json" id="mini-produtos" set:html={JSON.stringify(mini)} />
+
+<style is:global>
+:root{--papel:#F6F3EE;--papel2:#ECE7DF;--tinta:#161616;--cinza:#5B5650;--linha:#DCD4C8;--verm:#C8141F;--verm2:#A10F18;--aco:#8A97A3;--ceu:#38B2E6;--wa:#1C9C50;--serif:'Newsreader',Georgia,serif;--sans:'Archivo',system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.55 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.08;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(38px,6vw,64px)}h2{font-size:clamp(30px,4vw,44px)}h3{font-size:22px}
+p{margin:0}a{color:inherit}img{display:block;max-width:100%;height:auto}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+.faixa :focus-visible,.rod :focus-visible,.provband :focus-visible,.palco :focus-visible,.flutuante:focus-visible{outline-color:#fff}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+.pular{position:absolute;left:-999px;top:8px;background:#fff;padding:8px 12px;z-index:99}.pular:focus{left:8px}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:0;border-radius:2px;font:600 15px var(--sans);text-decoration:none;cursor:pointer;letter-spacing:.01em}
+.bt svg{width:20px;height:20px;fill:currentColor;flex:none}
+.bt-pri{background:var(--verm);color:#fff}.bt-pri:hover{background:var(--verm2)}
+.bt-wa{background:var(--tinta);color:#fff}.bt-wa svg{fill:#3BD16F}.bt-wa:hover{background:#000}
+.bt-linha{background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--tinta)}.bt-linha:hover{background:var(--tinta);color:#fff}
+.bt-claro{background:#fff;color:var(--tinta)}
+.largo{width:100%}
+.ic{display:inline-grid;place-items:center;width:44px;height:44px;border:0;background:none;cursor:pointer;text-decoration:none;position:relative}
+.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6}
+.rotulo{font-size:13px;color:var(--cinza)}
+.chip{min-height:44px;padding:0 16px;border:1.5px solid #A89E91;background:transparent;border-radius:999px;cursor:pointer;font-size:15px;text-decoration:none;display:inline-flex;align-items:center}
+.chip[aria-pressed=true],.chip:hover{border-color:var(--tinta)}.chip[aria-pressed=true]{background:var(--tinta);color:#fff}
+.nota{font-size:13px;color:var(--cinza)}
+.secao{padding:72px 0}
+.titulo-secao{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.titulo-secao a{font-weight:600;font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:600px){.secao{padding:52px 0}}
+
+.faixa{background:var(--tinta);color:#E9E4DC;font-size:13px}
+.faixa .w{display:flex;justify-content:space-between;gap:12px;min-height:34px;align-items:center}
+.status::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:var(--aco)}
+.status.aberta::before{background:#3BD16F}
+.cab{position:sticky;top:0;z-index:20;background:rgba(246,243,238,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--linha)}
+.cab .w{display:flex;align-items:center;justify-content:space-between;gap:16px;height:70px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;font:500 22px var(--serif)}
+.marca img{width:40px;height:40px}
+.nav{display:flex;gap:22px;font-size:15px;font-weight:600}
+.nav a{text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav a:hover,.nav a[aria-current=page]{border-color:var(--verm)}
+.acoes{display:flex;align-items:center;gap:6px}
+.acoes .bt{min-height:42px;padding:0 16px;font-size:14px}
+.fav-link .cont{position:absolute;top:5px;right:3px;background:var(--verm);color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center}
+.so-cel{display:none}
+@media(max-width:1000px){.nav{display:none}.so-cel{display:inline-grid}.so-pc{display:none}}
+@media(max-width:600px){.faixa span:first-child{display:none}.faixa .w{justify-content:center}.marca span{font-size:20px}}
+
+.gaveta{margin:0 0 0 auto;height:100%;max-height:none;width:min(360px,88vw);border:0;padding:0;background:var(--papel)}
+.gaveta::backdrop{background:rgba(0,0,0,.4)}
+.gaveta-topo{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--linha)}
+.gaveta-atalhos{display:grid;gap:10px;padding:16px}
+.gaveta nav{display:grid;padding:0 16px 24px}
+.gaveta nav a{padding:14px 0;border-bottom:1px solid var(--linha);text-decoration:none;font:500 20px var(--serif)}
+
+.folha{border:0;padding:24px;width:min(520px,100vw);max-width:100vw;margin:auto;background:var(--papel)}
+.folha::backdrop{background:rgba(0,0,0,.45)}
+@media(max-width:600px){.folha{margin:auto 0 0;width:100vw}}
+.folha-cab{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:8px}
+.folha-cab h2{font-size:28px}
+.folha>p{color:var(--cinza);margin-bottom:16px}
+.assuntos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.troca{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.troca button{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1.5px solid var(--linha);padding:8px;cursor:pointer}
+.troca button:hover{border-color:var(--tinta)}
+.troca img{width:72px;height:54px;object-fit:cover;background:var(--papel2)}
+
+.aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:40;background:var(--tinta);color:#fff;padding:12px 18px;display:flex;gap:16px;align-items:center;font-size:15px;max-width:calc(100vw - 32px)}
+.aviso a{color:#fff;font-weight:600}
+body.com-barra .aviso{bottom:92px}
+
+.flutuante{position:fixed;right:18px;bottom:18px;z-index:30;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--tinta);color:#fff;font:600 15px var(--sans);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.flutuante svg{width:24px;height:24px;fill:#3BD16F}
+body.sem-flutuante .flutuante{display:none}
+@media(min-width:1001px){.flutuante{display:none}}
+@media(max-width:600px){body:not(.sem-flutuante) main{padding-bottom:84px}}
+@media(max-width:600px){.flutuante span{display:none}.flutuante{padding:0;width:56px;justify-content:center}}
+
+.rod{background:var(--tinta);color:#D9D3CA;padding:56px 0 40px;margin-top:0}
+.rod .w{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
+.rod h2{font:600 13px var(--sans);letter-spacing:.04em;color:#fff;margin-bottom:12px}
+.rod p{font-size:15px;margin-bottom:10px}.rod .h span{color:#fff}
+.rod .marca{color:#fff;margin-bottom:12px}
+.rod .links{display:grid;gap:8px}.rod .links a{text-decoration:none}.rod .links a:hover{text-decoration:underline}
+@media(max-width:800px){.rod .w{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.rod .w{grid-template-columns:1fr}}
+</style>
+
+<script>
+import { favoritos, aoMudarFavoritos, alternarFavorito, trocarFavorito, abrirWhatsApp, lojaAberta, proximaAbertura, evento, limparFavoritos } from '../lib/kairos.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const mini = JSON.parse($('#mini-produtos').textContent);
+const porSlug = s => mini.find(p => p.slug === s);
+limparFavoritos(mini.filter(p => !p.exemplo && p.tipo !== 'relogio').map(p => p.slug));
+
+// status da loja
+const aberta = lojaAberta();
+$$('[data-status]').forEach(el => { el.textContent = aberta ? 'Aberto agora' : 'Fechado · abre ' + proximaAbertura(); el.classList.toggle('aberta', aberta); });
+$$('[data-fora-horario]').forEach(el => { if (!aberta) { el.hidden = false; el.textContent = 'A loja está fechada agora. Pode mandar a mensagem: respondemos ' + proximaAbertura() + '.'; } });
+
+// diálogos
+const abrir = id => { const d = document.getElementById(id); if (d && !d.open) d.showModal(); };
+const btMenu = $('[data-abrir-menu]');
+$('#gaveta').addEventListener('close', () => btMenu?.setAttribute('aria-expanded', 'false'));
+$$('dialog').forEach(d => {
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-fechar]')) d.close(); });
+});
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-abrir-duvidas],[data-abrir-menu],[data-assunto],[data-wa],[data-fav]');
+  if (!t) return;
+  if (t.matches('[data-abrir-menu]')) { abrir('gaveta'); t.setAttribute('aria-expanded', 'true'); return; }
+  if (t.matches('[data-abrir-duvidas]')) { $('#gaveta')?.close(); abrir('duvidas'); return; }
+  if (t.matches('[data-assunto]')) { abrirWhatsApp('D', { assunto: t.dataset.assunto }); $('#duvidas').close(); return; }
+  if (t.matches('[data-wa]')) { abrirWhatsApp(t.dataset.wa, { tipo: t.dataset.tipo, servico: t.dataset.servico }); t.closest('dialog')?.close(); return; }
+  if (t.matches('[data-fav]')) { e.preventDefault(); favoritar(t.dataset.fav); }
+});
+
+// favoritos
+let pendente = null;
+function aviso(html) {
+  const a = $('[data-aviso]'); a.innerHTML = html; a.hidden = false;
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => (a.hidden = true), 4200);
+}
+function favoritar(slug) {
+  const r = alternarFavorito(slug);
+  if (r === 'cheio') {
+    pendente = slug;
+    $('[data-troca]').innerHTML = favoritos().map(s => porSlug(s)).filter(Boolean).map(p =>
+      `<li><button type="button" data-sai="${p.slug}"><img src="${p.foto}" alt=""><span><strong>${p.marca === 'Exemplo' ? 'Exemplo' : p.marca}</strong><br>${p.nome}</span></button></li>`).join('');
+    abrir('cheio'); return;
+  }
+  if (r === 'adicionado') aviso(`Adicionado aos favoritos (${favoritos().length} de 3) <a href="/favoritos/">Reservar</a>`);
+}
+$('[data-troca]').addEventListener('click', e => {
+  const b = e.target.closest('[data-sai]'); if (!b || !pendente) return;
+  trocarFavorito(b.dataset.sai, pendente); pendente = null; $('#cheio').close();
+  aviso(`Favorito trocado <a href="/favoritos/">Ver favoritos</a>`);
+});
+function pintar(l = favoritos()) {
+  const c = $('[data-fav-cont]'); c.hidden = !l.length; c.textContent = l.length;
+  $$('[data-fav]').forEach(b => {
+    const on = l.includes(b.dataset.fav); b.setAttribute('aria-pressed', on);
+    if (b.classList.contains('fav-b')) b.textContent = on ? 'Nos favoritos' : 'Favoritar';
+    else b.setAttribute('aria-label', (on ? 'Remover dos favoritos: ' : 'Adicionar aos favoritos: ') + (b.dataset.nome || ''));
+  });
+}
+aoMudarFavoritos(pintar); pintar();
+document.addEventListener('kairos:pintar', () => pintar());
+addEventListener('storage', e => { if (e.key === 'fav') pintar(); });
+evento('visita');
+</script>
+</body>
+</html>

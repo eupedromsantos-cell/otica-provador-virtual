@@ -1,0 +1,108 @@
+# Painel da Ótica Kairós. Entrar com o GitHub (token pessoal) do dono do repositório.
+backend:
+  name: github
+  repo: eupedromsantos-cell/otica-provador-virtual
+  branch: kairos-teste   # quando o site for para o ar, trocar para main
+locale: pt
+media_folder: public/img/produtos
+public_folder: /img/produtos
+collections:
+  - name: catalogo
+    label: Catálogo
+    files:
+      - name: produtos
+        label: Produtos
+        file: src/data/produtos.json
+        format: json
+        fields:
+          - name: produtos
+            label: Produtos
+            label_singular: Produto
+            widget: list
+            summary: "{{fields.marca}} {{fields.nome}}"
+            fields:
+              - { name: slug, label: "Endereço da página (ex.: guess-gu2850). Mudar depois quebra links já enviados", widget: string, pattern: ['^[a-z0-9-]+$', 'Use só letras minúsculas, números e hífen'] }
+              - { name: nome, label: Nome ou código do modelo, widget: string }
+              - { name: marca, label: Marca, widget: string }
+              - { name: tipo, label: Tipo, widget: select, options: [{ label: "Óculos de grau", value: grau }, { label: "Óculos de sol", value: sol }, { label: "Relógio", value: relogio }] }
+              - { name: formato, label: Formato, widget: select, required: false, options: ["", redondo, quadrado, gatinho, aviador, retangular, hexagonal] }
+              - { name: material, label: Material, widget: string, required: false }
+              - { name: cor, label: Cor, widget: string, required: false }
+              - { name: descricao, label: Descrição curta, widget: text }
+              - { name: fotos, label: Fotos (a primeira aparece no catálogo), widget: list, field: { name: foto, label: Foto, widget: image } }
+              - { name: fundoBranco, label: Foto com fundo liso (mostrar inteira), widget: boolean, required: false, default: false }
+              - name: medidas
+                label: Medidas (mm)
+                widget: object
+                required: false
+                fields:
+                  - { name: lente, label: Lente, widget: number, required: false }
+                  - { name: ponte, label: Ponte, widget: number, required: false }
+                  - { name: haste, label: Haste, widget: number, required: false }
+              - { name: vesteMelhor, label: "Veste melhor (ex.: rostos médios)", widget: string, required: false }
+              - { name: situacao, label: Situação, widget: select, default: disponivel, options: [{ label: Disponível, value: disponivel }, { label: Sob encomenda, value: encomenda }, { label: Esgotado, value: esgotado }] }
+              - { name: preco, label: "Preço sem R$ (ex.: 499,00). Vazio = 'Consulte o valor'", widget: string, required: false, pattern: ['^\d{1,3}(\.\d{3})*,\d{2}$', 'Use o formato 499,00 ou 1.299,00'] }
+              - { name: destaque, label: Mostrar na home, widget: boolean, default: false }
+              - { name: novo, label: "Novidade (mostra o selo Novo)", widget: boolean, default: false }
+              - { name: exemplo, label: Exemplo de teste (não é produto da loja), widget: boolean, default: false }
+              - { name: modelo3d, label: "Arquivo do provador 3D (preenchido pela equipe técnica)", widget: string, required: false }
+              - { name: ajuste3d, label: "Ajuste de tamanho no provador", widget: number, value_type: float, required: false }
+  - name: loja
+    label: Loja
+    files:
+      - name: dados
+        label: Dados da loja
+        file: src/data/loja.json
+        format: json
+        fields:
+          - { name: nome, label: Nome, widget: string }
+          - { name: descricao, label: Frase de apresentação, widget: text }
+          - { name: whatsapp, label: "WhatsApp (só números, com 55 e DDD)", widget: string, pattern: ['^55\d{10,11}$', 'Só números, começando com 55 e o DDD'] }
+          - { name: whatsappTexto, label: WhatsApp como aparece no site, widget: string }
+          - { name: telefone, label: Telefone, widget: string }
+          - { name: telefoneLink, label: "Telefone para ligação (+55...)", widget: string }
+          - { name: endereco, label: Endereço, widget: string }
+          - { name: bairroCidade, label: Bairro e cidade, widget: string }
+          - { name: mapsUrl, label: Link do Google Maps, widget: string }
+          - { name: instagram, label: Instagram (sem @), widget: string }
+          - name: horarios
+            label: Horários
+            widget: list
+            fields:
+              - { name: dias, label: Dias, widget: string }
+              - { name: faixas, label: Como aparece no site, widget: string }
+              - { name: diasSemana, label: "Dias da semana (0 = domingo ... 6 = sábado)", widget: list, field: { name: dia, widget: number } }
+              - { name: periodos, label: "Períodos (início e fim, ex.: 09:00 e 12:00)", widget: list, field: { name: periodo, widget: list, field: { name: hora, widget: string } } }
+          - name: beneficios
+            label: Faixa de condições (abaixo do topo da home)
+            widget: list
+            fields:
+              - { name: titulo, label: Título, widget: string }
+              - { name: texto, label: Texto, widget: string }
+      - name: servicos
+        label: Serviços
+        file: src/data/servicos.json
+        format: json
+        fields:
+          - name: servicos
+            label: Serviços
+            widget: list
+            fields:
+              - { name: slug, label: Identificador, widget: string }
+              - { name: nome, label: Nome, widget: string }
+              - { name: texto, label: Descrição, widget: text }
+              - { name: itens, label: Itens, widget: list, required: false, field: { name: item, widget: string } }
+              - { name: imagem, label: Imagem, widget: image, required: false }
+      - name: promocoes
+        label: Promoções
+        file: src/data/promocoes.json
+        format: json
+        fields:
+          - name: promocoes
+            label: Promoções
+            widget: list
+            fields:
+              - { name: titulo, label: Título, widget: string }
+              - { name: regras, label: Regras, widget: text }
+              - { name: validade, label: "Válida até (AAAA-MM-DD)", widget: string, required: false, pattern: ['^\d{4}-\d{2}-\d{2}$', 'Use AAAA-MM-DD, ex.: 2027-01-31'] }
+              - { name: produtos, label: "Produtos (endereços das páginas)", widget: list, required: false, field: { name: slug, widget: string } }

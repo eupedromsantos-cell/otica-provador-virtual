@@ -1,0 +1,78 @@
+{
+ "nome": "Ótica Kairós",
+ "descricao": "Óculos solares, armações, lentes e relógios em Esteio/RS.",
+ "whatsapp": "5551980418659",
+ "whatsappTexto": "(51) 98041-8659",
+ "telefone": "(51) 3458-3507",
+ "telefoneLink": "+555134583507",
+ "endereco": "Av. Presidente Vargas, 1834",
+ "bairroCidade": "Centro, Esteio/RS",
+ "mapsUrl": "https://www.google.com/maps/search/?api=1&query=%C3%93tica+Kair%C3%B3s+Av.+Presidente+Vargas+1834+Esteio+RS",
+ "instagram": "oticakaiross",
+ "horarios": [
+  {
+   "dias": "Segunda a sexta",
+   "faixas": "9h–12h · 13h–18h",
+   "diasSemana": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "periodos": [
+    [
+     "09:00",
+     "12:00"
+    ],
+    [
+     "13:00",
+     "18:00"
+    ]
+   ]
+  },
+  {
+   "dias": "Sábado",
+   "faixas": "9h–12h · 13h–16h",
+   "diasSemana": [
+    6
+   ],
+   "periodos": [
+    [
+     "09:00",
+     "12:00"
+    ],
+    [
+     "13:00",
+     "16:00"
+    ]
+   ]
+  },
+  {
+   "dias": "Domingo",
+   "faixas": "Fechado",
+   "diasSemana": [
+    0
+   ],
+   "periodos": []
+  }
+ ],
+ "beneficios": [
+  {
+   "titulo": "10x sem juros",
+   "texto": "No cartão de crédito, com parcela mínima de R$ 50."
+  },
+  {
+   "titulo": "10% de desconto",
+   "texto": "Pagando à vista no PIX ou em dinheiro."
+  },
+  {
+   "titulo": "Pronto em até 1 hora",
+   "texto": "Óculos de visão simples, quando temos as lentes em estoque."
+  },
+  {
+   "titulo": "Receita guardada por 5 anos",
+   "texto": "Guardamos uma cópia da sua receita."
+  }
+ ]
+}

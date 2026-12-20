@@ -1,0 +1,218 @@
+---
+// Provador virtual: câmera ou foto, óculos em 3D sobre o rosto.
+// A imagem é processada só no aparelho; nada é enviado.
+interface Props { modelos: any[]; inicial?: string; id?: string }
+const { modelos, inicial = modelos[0]?.slug, id = 'provador' } = Astro.props;
+const dados = modelos.map(p => ({ slug: p.slug, nome: p.nome, marca: p.marca, cor: p.cor, foto: p.fotos[0], modelo3d: p.modelo3d, ajuste3d: p.ajuste3d || 1.1, exemplo: p.exemplo }));
+const atual = dados.find(d => d.slug === inicial) || dados[0];
+---
+<div class="prov" id={id} data-provador>
+  <div class="palco" data-palco>
+    <video playsinline muted data-video></video>
+    <img alt="Sua foto" data-foto hidden>
+    <canvas data-gl></canvas>
+    <div class="capa" data-capa>
+      <img class="capa-img" src={atual.foto} alt="" data-capa-img>
+      <button class="bt bt-pri" type="button" data-ligar>Ligar câmera e experimentar</button>
+      <button class="bt bt-claro" type="button" data-escolher-foto>Usar uma foto</button>
+      <input type="file" accept="image/*" data-arquivo hidden>
+      <p class="priv">A imagem fica só no seu aparelho. Nada é gravado nem enviado.</p>
+      <p class="msg" data-msg role="status" aria-live="polite"></p>
+    </div>
+    <div class="barra" data-barra hidden>
+      <span data-atual>{atual.marca === 'Exemplo' ? 'Exemplo' : atual.marca} {atual.nome}</span>
+      <span class="barra-bt">
+        <button class="bt bt-claro" type="button" data-foto-tirar>Tirar foto</button>
+        <button class="bt bt-claro" type="button" data-desligar>Fechar</button>
+      </span>
+    </div>
+  </div>
+  {dados.length > 1 && (
+    <div class="escolha" role="group" aria-label="Escolher armação">
+      {dados.map(d => (
+        <button type="button" data-modelo={d.slug} aria-pressed={d.slug === atual.slug ? 'true' : 'false'}>
+          <img src={d.foto} alt="" loading="lazy"><span>{d.exemplo ? 'Exemplo · ' : ''}{d.nome}</span>
+        </button>
+      ))}
+    </div>
+  )}
+  <p class="nota" data-prov-ex hidden={!atual.exemplo}>Modelo ilustrativo para testar o provador. Não está à venda.</p>
+  <div class="prov-cta" hidden={atual.exemplo}>
+    <button class="bt bt-wa" type="button" data-prov-wa>Gostou? Quero comprar pelo WhatsApp</button>
+    <a class="prov-link" href={`/produto/${atual.slug}/`} data-prov-link>Ver detalhes do modelo</a>
+  </div>
+  <script type="application/json" data-modelos set:html={JSON.stringify(dados)} />
+</div>
+
+<style>
+.prov{display:grid;gap:14px}
+.palco{position:relative;aspect-ratio:4/3;background:#101010;overflow:hidden;color:#fff}
+.palco video,.palco canvas,.palco>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.palco.espelho video,.palco.espelho canvas{transform:scaleX(-1)}
+.capa{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:radial-gradient(circle at 50% 35%,#2a2a2a,#0d0d0d)}
+.capa-img{width:min(62%,320px);max-height:38%;object-fit:contain;margin-bottom:6px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.capa .bt{min-width:240px}
+.priv{font-size:13px;opacity:.8}
+.msg{font-size:14px;max-width:30em}
+.barra{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;background:linear-gradient(transparent,rgba(0,0,0,.7));font-weight:600}
+.barra .bt{min-height:40px;padding:0 14px;font-size:14px}
+.barra-bt{display:flex;gap:8px}
+.escolha{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.escolha button{flex:none;scroll-snap-align:start;width:120px;display:grid;gap:4px;justify-items:center;padding:8px;background:#fff;border:1.5px solid var(--linha);cursor:pointer;font-size:13px}
+.escolha button[aria-pressed=true]{border-color:var(--tinta);box-shadow:inset 0 0 0 1px var(--tinta)}
+.escolha img{width:96px;height:40px;object-fit:contain}
+.prov-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.prov-link{font-weight:600;font-size:15px}
+@media(max-width:600px){.palco{aspect-ratio:3/4}.prov-cta .bt{width:100%}}
+</style>
+
+<script>
+import { abrirWhatsApp, evento } from '../lib/kairos.js';
+// o 3D (three.js) só é baixado quando a pessoa liga a câmera ou escolhe uma foto
+let tryonMod = null;
+const carregar3D = async () => (tryonMod ??= await import('../lib/tryon.js'));
+
+for (const raiz of document.querySelectorAll('[data-provador]')) iniciar(raiz);
+
+function iniciar(raiz) {
+  const $ = s => raiz.querySelector(s);
+  const modelos = JSON.parse($('[data-modelos]').textContent);
+  const palco = $('[data-palco]'), vid = $('[data-video]'), gl = $('[data-gl]'), foto = $('[data-foto]');
+  let T = null;
+  const pronto = async () => { if (!T) T = (await carregar3D()).createTryOn(gl); return T; };
+  const cache = {};
+  let cur = modelos.find(m => $(`[data-modelo="${m.slug}"]`)?.getAttribute('aria-pressed') === 'true') || modelos[0];
+  let stream = null, lm = null, raf = 0, lastT = -1, sm = null, frames = 0, modo = null;
+
+  const nomeDe = m => (m.marca === 'Exemplo' ? 'Exemplo' : m.marca) + ' ' + m.nome;
+  async function escolher(slug) {
+    cur = modelos.find(m => m.slug === slug) || cur;
+    raiz.querySelectorAll('[data-modelo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.modelo === cur.slug));
+    $('[data-atual]').textContent = nomeDe(cur);
+    $('[data-capa-img]').src = cur.foto;
+    $('[data-prov-link]').href = `/produto/${cur.slug}/`;
+    raiz.querySelector('.prov-cta').hidden = !!cur.exemplo; $('[data-prov-ex]').hidden = !cur.exemplo;
+    if (!modo && !T) return;
+    await pronto();
+    cache[cur.slug] ??= await fetch(cur.modelo3d).then(r => r.json());
+    await T.setModel('/modelos/', cache[cur.slug]);
+    if (modo === 'foto') desenharFoto();
+  }
+  raiz.addEventListener('click', e => { const b = e.target.closest('[data-modelo]'); if (b) escolher(b.dataset.modelo); });
+  $('[data-prov-wa]').addEventListener('click', () => abrirWhatsApp('B', { produto: { slug: cur.slug, nome: cur.nome, marca: cur.marca, cor: cur.cor } }));
+
+  async function detector(running) {
+    if (!lm) {
+      $('[data-msg]').textContent = 'Carregando o detector de rosto…';
+      const { FaceLandmarker, FilesetResolver } = await import('@mediapipe/tasks-vision');
+      const fs = await FilesetResolver.forVisionTasks('/mediapipe/wasm');
+      const opts = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate: d }, runningMode: running, numFaces: 1 });
+      try { lm = await FaceLandmarker.createFromOptions(fs, opts('GPU')); } catch { lm = await FaceLandmarker.createFromOptions(fs, opts('CPU')); }
+      lm.modo = running;
+    } else if (lm.modo !== running) { await lm.setOptions({ runningMode: running }); lm.modo = running; }
+    $('[data-msg]').textContent = '';
+    return lm;
+  }
+
+  async function ligar() {
+    $('[data-ligar]').disabled = true;
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Este navegador não libera a câmera. Use a opção "Usar uma foto".');
+      $('[data-msg]').textContent = 'Permita o acesso à câmera…';
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+      vid.srcObject = stream; await vid.play();
+      await pronto();
+      await Promise.all([detector('VIDEO'), escolher(cur.slug)]);
+      modo = 'camera'; palco.classList.add('espelho'); foto.hidden = true; vid.hidden = false;
+      T.resize(vid.videoWidth, vid.videoHeight);
+      $('[data-capa]').hidden = true; $('[data-barra]').hidden = false;
+      evento('provador', { produto: cur.slug });
+      loop();
+    } catch (err) {
+      desligar();
+      $('[data-msg]').textContent = err.name === 'NotAllowedError' ? 'A câmera foi bloqueada. Libere a permissão no navegador ou use uma foto.' : (err.message || 'Não foi possível abrir a câmera.');
+    }
+    $('[data-ligar]').disabled = false;
+  }
+  function desligar() {
+    cancelAnimationFrame(raf); stream?.getTracks().forEach(t => t.stop()); stream = null; sm = null; modo = null;
+    if (T) { T.hide(); T.render(); } $('[data-capa]').hidden = false; $('[data-barra]').hidden = true; foto.hidden = true;
+  }
+
+  async function usarFoto(arquivo) {
+    if (!arquivo) return;
+    desligar();
+    foto.src = URL.createObjectURL(arquivo);
+    await foto.decode().catch(() => {});
+    try {
+      await pronto();
+      await Promise.all([detector('IMAGE'), escolher(cur.slug)]);
+      modo = 'foto'; palco.classList.remove('espelho'); foto.hidden = false; vid.hidden = true;
+      $('[data-capa]').hidden = true; $('[data-barra]').hidden = false;
+      evento('provador', { produto: cur.slug, foto: true });
+      desenharFoto();
+    } catch { $('[data-msg]').textContent = 'Não foi possível ler a foto.'; }
+  }
+  function desenharFoto() {
+    T.resize(foto.naturalWidth, foto.naturalHeight);
+    const f = lm.detect(foto).faceLandmarks?.[0];
+    if (!f) { T.hide(); T.render(); $('[data-msg]').textContent = 'Não encontramos um rosto na foto. Tente uma foto de frente.'; $('[data-capa]').hidden = false; $('[data-barra]').hidden = true; foto.hidden = true; return; }
+    const n = pose(f, foto.naturalWidth, foto.naturalHeight);
+    T.setPose(n, n.wpx * cur.ajuste3d / (T.model?.mm || 143)); T.render();
+  }
+
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len3 = a => Math.hypot(a[0], a[1], a[2]), nrm = a => mul(a, 1 / (len3(a) || 1));
+  function pose(f, w, h) {
+    const v = i => [f[i].x * w, f[i].y * h, f[i].z * w];
+    const C = mul([33, 133, 362, 263].map(v).reduce(add), .25);
+    let R = sub(v(263), v(33)); const Dd = sub(v(152), v(10));
+    let F = nrm(cross(R, Dd)); if (F[2] > 0) F = mul(F, -1);
+    R = nrm(R); const D = nrm(cross(R, F));
+    return { C, R, D, F, wpx: len3(sub(v(356), v(127))) * 1.02 };
+  }
+  const tiny = document.createElement('canvas'); tiny.width = 16; tiny.height = 12; const tctx = tiny.getContext('2d', { willReadFrequently: true });
+  function loop() {
+    raf = requestAnimationFrame(loop);
+    if (!stream || vid.readyState < 2) return;
+    const t = performance.now(); if (t === lastT) return; lastT = t;
+    const f = lm.detectForVideo(vid, t).faceLandmarks?.[0];
+    if (f) {
+      const n = pose(f, vid.videoWidth, vid.videoHeight);
+      if (!sm) sm = n;
+      else { const k = .55; for (const key of ['C', 'R', 'D', 'F']) sm[key] = add(sm[key], mul(sub(n[key], sm[key]), k)); sm.wpx += (n.wpx - sm.wpx) * k; sm.R = nrm(sm.R); sm.F = nrm(sm.F); sm.D = nrm(cross(sm.R, sm.F)); }
+      T.setPose(sm, sm.wpx * cur.ajuste3d / (T.model?.mm || 143));
+    } else { sm = null; T.hide(); }
+    if (++frames % 15 === 1) {
+      tctx.drawImage(vid, 0, 0, 16, 12); const d = tctx.getImageData(0, 0, 16, 12).data; let s = 0;
+      for (let i = 0; i < d.length; i += 4) s += .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2];
+      T.setLight(s / (d.length / 4) / 255);
+    }
+    T.render();
+  }
+
+  $('[data-ligar]').addEventListener('click', ligar);
+  $('[data-desligar]').addEventListener('click', desligar);
+  $('[data-arquivo]').addEventListener('change', e => usarFoto(e.target.files[0]));
+  $('[data-escolher-foto]').addEventListener('click', () => $('[data-arquivo]').click());
+  $('[data-foto-tirar]').addEventListener('click', () => {
+    const src = modo === 'foto' ? foto : vid;
+    const w = modo === 'foto' ? foto.naturalWidth : vid.videoWidth, h = modo === 'foto' ? foto.naturalHeight : vid.videoHeight;
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    x.save(); if (modo === 'camera') { x.translate(w, 0); x.scale(-1, 1); } x.drawImage(src, 0, 0, w, h); x.drawImage(gl, 0, 0, w, h); x.restore();
+    const lg = new Image(); lg.src = '/img/logo.png';
+    const fim = () => {
+      const s = Math.round(w * .09); try { x.drawImage(lg, 16, h - s - 16, s, s); } catch {}
+      x.font = `700 ${Math.round(s * .3)}px Archivo, sans-serif`; x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 6;
+      x.fillText('Ótica Kairós · ' + nomeDe(cur), 26 + s, h - 16 - s * .38);
+      c.toBlob(async blob => {
+        const file = new File([blob], 'kairos-' + cur.slug + '.jpg', { type: 'image/jpeg' });
+        if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], text: 'O que acham deste óculos da Ótica Kairós?' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+      }, 'image/jpeg', .92);
+    };
+    lg.complete ? fim() : (lg.onload = fim, lg.onerror = fim);
+  });
+  addEventListener('pagehide', desligar);
+}
+</script>

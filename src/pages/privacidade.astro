@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import loja from '../data/loja.json';
+---
+<Base titulo="Privacidade" descricao="Como o site da Ótica Kairós trata seus dados: favoritos, provador virtual, WhatsApp e estatísticas." pagina="privacidade">
+<style>
+.pv{padding-top:48px;padding-bottom:80px;max-width:800px}
+.pv h2{font-size:26px;margin:36px 0 10px}
+.pv p,.pv li{color:#3A3631;font-size:17px}
+.pv p+p{margin-top:10px}
+</style>
+<div class="w pv">
+  <h1>Privacidade</h1>
+  <p style="margin-top:16px">Este site foi feito para guardar o mínimo possível sobre você. Aqui está tudo o que acontece com seus dados.</p>
+
+  <h2>Favoritos</h2>
+  <p>A lista de favoritos fica só no seu aparelho, guardada no navegador. A loja não recebe essa lista, a não ser que você mesmo envie pelo WhatsApp.</p>
+
+  <h2>Provador virtual</h2>
+  <p>A imagem da câmera ou a foto que você escolher é processada no seu próprio aparelho para encaixar os óculos no rosto. Ela não é gravada nem enviada para a loja ou para outra empresa. A foto só sai do aparelho se você decidir compartilhar. Para reconhecer o rosto, o navegador baixa um arquivo do Google (o Google recebe o endereço de internet do aparelho, mas não a imagem).</p>
+
+  <h2>Mensagens no WhatsApp</h2>
+  <p>Os botões abrem o WhatsApp com uma mensagem pronta, que você pode mudar antes de enviar. No fim da mensagem vai um código de referência (por exemplo, KR-4821), que ajuda a loja a saber que o contato veio do site. O código fica guardado no navegador só durante a visita. Se você enviar a mensagem, a loja pode ligar esse código às páginas vistas nessa visita. Depois que você envia, a conversa segue as regras do próprio WhatsApp.</p>
+
+  <h2>Estatísticas de uso</h2>
+  <p>O site pode registrar, sem nome, telefone ou e-mail, quais páginas e produtos foram vistos e quais botões foram usados, junto com o código de referência da visita. Isso serve para saber quais modelos interessam mais e melhorar o site. Não usamos cookies de publicidade. O site é hospedado na Cloudflare, que registra dados técnicos de acesso para segurança.</p>
+
+  <h2>Seus direitos</h2>
+  <p>Você pode pedir informações sobre seus dados ou a exclusão deles pelo WhatsApp {loja.whatsappTexto} ou na loja, na {loja.endereco}, {loja.bairroCidade}.</p>
+</div>
+</Base>

@@ -1,7 +1,7 @@
 // Provador 3D: monta o óculos em 3D a partir das fotos (contornos em mm),
 // encaixa no rosto com a pose da cabeça e esconde o que fica atrás da cabeça.
 import * as THREE from 'three';
-import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 const V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 

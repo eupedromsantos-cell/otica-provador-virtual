@@ -1,0 +1,164 @@
+---
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import Provador from '../../components/Provador.astro';
+import { produtos } from '../../data/produtos.json';
+import loja from '../../data/loja.json';
+
+export function getStaticPaths() {
+  return produtos.filter(p => !p.exemplo).map(p => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props;
+const tipoNome = { grau: 'Óculos de grau', sol: 'Óculos de sol', relogio: 'Relógio' }[p.tipo];
+const marca = p.exemplo ? 'Exemplo para teste' : p.marca;
+const titulo = p.exemplo ? `${p.nome} (exemplo)` : `${p.marca} ${p.nome}`;
+const situacao = { disponivel: 'Disponível na loja', encomenda: 'Sob encomenda', esgotado: 'Esgotado no momento' }[p.situacao] || '';
+const nomesFormato = { redondo: 'Redondo', quadrado: 'Quadrado', gatinho: 'Gatinho', aviador: 'Aviador', retangular: 'Retangular', hexagonal: 'Hexagonal' };
+const ficha = [
+  ['Tipo', tipoNome], ['Formato', nomesFormato[p.formato]], ['Material', p.material], ['Cor', p.cor],
+  ['Medidas', [['Lente', p.medidas?.lente], ['Ponte', p.medidas?.ponte], ['Haste', p.medidas?.haste]].filter(([, v]) => v).map(([k, v]) => `${k} ${v} mm`).join(' · ') || (p.tipo !== 'relogio' ? 'Pergunte no WhatsApp' : '')],
+  ['Veste melhor', p.vesteMelhor],
+].filter(([, v]) => v);
+const parecidos = produtos.filter(o => o.slug !== p.slug && o.tipo === p.tipo && o.exemplo === p.exemplo).slice(0, 4);
+const modelos3d = p.modelo3d ? [p, ...produtos.filter(o => o.modelo3d && o.slug !== p.slug)] : [];
+const esgotado = p.situacao === 'esgotado';
+const condicoes = loja.beneficios.slice(0, 2).map(b => b.titulo.toLowerCase() === '10x sem juros' ? b.texto.replace('No cartão de crédito', '10x sem juros no cartão') : b.texto).join(' ');
+---
+<Base titulo={titulo} descricao={p.descricao} imagem={p.fotos[0]} pagina="produto" semFlutuante>
+<style>
+.prod .w{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;padding-top:28px;padding-bottom:64px;align-items:start}
+.trilha{font-size:14px;color:var(--cinza);padding-top:12px}.trilha a{color:inherit;display:inline-block;padding:10px 0}
+.galeria{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px}
+.galeria figure{flex:0 0 100%;margin:0;scroll-snap-align:start;background:var(--papel2);aspect-ratio:4/3}
+.galeria img{width:100%;height:100%;object-fit:cover}
+.galeria.contido img{object-fit:contain;padding:10%}
+.mini{display:flex;gap:8px;margin-top:8px}.mini button{width:72px;height:54px;padding:0;border:1.5px solid var(--linha);background:var(--papel2);cursor:pointer}
+.mini button[aria-current=true]{border-color:var(--tinta)}.mini img{width:100%;height:100%;object-fit:cover}
+.info{position:sticky;top:96px;display:grid;gap:18px}
+.info .marca-p{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cinza)}
+.info h1{font-size:clamp(34px,4.4vw,48px)}
+.sit{display:inline-flex;align-items:center;gap:8px;font-size:15px}
+.sit::before{content:"";width:8px;height:8px;border-radius:50%;background:#2F9E58}
+.sit.esgotado::before{background:var(--verm)}.sit.encomenda::before{background:#C99419}
+.preco{font:500 26px var(--serif)}
+.preco small{display:block;font:400 14px var(--sans);color:var(--cinza);margin-top:4px}
+.chamada{font:500 22px var(--serif);margin-bottom:-6px}
+.botoes{display:grid;gap:10px}
+.sec{display:flex;flex-wrap:wrap;gap:10px}
+.sec .bt{flex:1 1 180px;min-height:44px;font-size:14px}
+.fav-b[aria-pressed=true]{background:var(--tinta);color:#fff}
+.desc{color:var(--cinza)}
+.ficha{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px;margin:0;border-top:1px solid var(--linha);padding-top:16px;font-size:15px}
+.ficha dt{color:var(--cinza)}.ficha dd{margin:0}
+.provar{background:#fff;border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)}
+.provar .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:40px;align-items:center}
+.provar p{color:var(--cinza);margin-top:12px}
+.barra-fixa{display:none}
+@media(max-width:900px){
+  .prod .w{grid-template-columns:minmax(0,1fr);gap:24px;padding-top:12px}
+  .info{position:static}
+  .galeria-w{margin:0 -20px}
+  .provar .w{grid-template-columns:minmax(0,1fr)}
+  .barra-fixa{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--papel);border-top:1px solid var(--linha);padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:10px;align-items:center;transform:translateY(110%);transition:transform .25s}
+  .barra-fixa.on{transform:none}
+  .barra-fixa .bt{flex:1}
+  .barra-fixa .ic{flex:none;border:1.5px solid var(--linha)}
+}
+</style>
+
+<div class="w trilha"><a href="/catalogo/">Catálogo</a> / <a href={`/catalogo/?tipo=${p.tipo}`}>{tipoNome}</a></div>
+<section class="prod">
+  <div class="w">
+    <div class="galeria-w">
+      <div class="galeria" class:list={[{ contido: p.fundoBranco }]} data-galeria>
+        {p.fotos.map((f, i) => <figure><img src={f} alt={`${titulo}, foto ${i + 1}`} loading={i ? 'lazy' : 'eager'}></figure>)}
+      </div>
+      {p.fotos.length > 1 && <div class="mini">{p.fotos.map((f, i) => <button type="button" data-ir={i} aria-current={i === 0 ? 'true' : 'false'} aria-label={`Ver foto ${i + 1}`}><img src={f} alt=""></button>)}</div>}
+    </div>
+    <div class="info">
+      <span class="marca-p">{marca}</span>
+      <h1>{p.nome}</h1>
+      <span class:list={['sit', p.situacao]}>{situacao}</span>
+      <div class="preco">{p.preco ? `R$ ${p.preco}` : 'Consulte o valor'}<small>{condicoes}</small></div>
+      {esgotado ? (
+        <div class="botoes">
+          <p class="chamada">Esse acabou, mas pode voltar.</p>
+          <button class="bt bt-wa" type="button" data-avise>Avise-me quando chegar</button>
+          <a class="bt bt-linha" href="#parecidos">Ver modelos parecidos</a>
+        </div>
+      ) : (
+        <div class="botoes">
+          <p class="chamada">Gostou desse modelo?</p>
+          <button class="bt bt-wa" type="button" data-comprar>QUERO COMPRAR PELO WHATSAPP</button>
+          {p.tipo === 'grau' && <button class="bt bt-linha" type="button" data-orcamento>Já tem receita? Orçamento com minhas lentes</button>}
+        </div>
+      )}
+      <div class="sec">
+        {p.modelo3d && <a class="bt bt-linha" href="#provar">Experimentar no rosto</a>}
+        {p.tipo !== 'relogio' && <button class="bt bt-linha fav-b" type="button" data-fav={p.slug} data-nome={titulo} aria-pressed="false">Favoritar</button>}
+        <button class="bt bt-linha" type="button" data-compartilhar>Compartilhar</button>
+      </div>
+      <p class="nota" data-fora-horario hidden></p>
+      <p class="desc">{p.descricao}</p>
+      <dl class="ficha">{ficha.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+      {p.tipo !== 'relogio' && <button class="bt bt-linha" type="button" data-e-produto>Não sabe se combina com você? Me ajude a escolher</button>}
+    </div>
+  </div>
+</section>
+
+{p.modelo3d && (
+  <section class="secao provar" id="provar">
+    <div class="w">
+      <div>
+        <h2>Experimente no seu rosto</h2>
+        <p>Ligue a câmera ou use uma foto de frente. Você pode trocar para outras armações que também dão para experimentar.</p>
+      </div>
+      <Provador modelos={modelos3d} inicial={p.slug} id="provar-palco" />
+    </div>
+  </section>
+)}
+
+{parecidos.length > 0 && (
+  <section class="secao" id="parecidos">
+    <div class="w">
+      <div class="titulo-secao"><h2>Modelos parecidos</h2><a href={`/catalogo/?tipo=${p.tipo}`}>Ver todos</a></div>
+      <div class="grade-p">{parecidos.map(o => <Card p={o} />)}</div>
+    </div>
+  </section>
+)}
+<style>
+.grade-p{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 20px}
+@media(max-width:900px){.grade-p{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}}
+</style>
+
+<div class="barra-fixa" data-barra-fixa aria-hidden="true">
+  {p.tipo !== 'relogio' && <button class="ic" type="button" data-fav={p.slug} data-nome={titulo} aria-pressed="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.3-8.6C1.2 8.6 2.9 5 6.3 5c2 0 3.3 1.1 3.9 2 .6-.9 1.9-2 3.9-2 3.4 0 5.1 3.6 3.6 6.4C19 15.6 12 20 12 20z"/></svg></button>}
+  {esgotado ? <button class="bt bt-wa" type="button" data-avise tabindex="-1">Avise-me quando chegar</button> : <button class="bt bt-wa" type="button" data-comprar tabindex="-1">QUERO COMPRAR PELO WHATSAPP</button>}
+</div>
+
+<script type="application/json" id="produto" set:html={JSON.stringify({ slug: p.slug, nome: p.nome, marca: p.marca, cor: p.cor })} />
+<script>
+import { abrirWhatsApp, compartilhar, evento } from '../../lib/kairos.js';
+const prod = JSON.parse(document.getElementById('produto').textContent);
+evento('produto', { produto: prod.slug });
+document.addEventListener('click', async e => {
+  if (e.target.closest('[data-comprar]')) abrirWhatsApp('B', { produto: prod });
+  if (e.target.closest('[data-orcamento]')) abrirWhatsApp('B2', { produto: prod });
+  if (e.target.closest('[data-avise]')) abrirWhatsApp('avise', { produto: prod });
+  if (e.target.closest('[data-e-produto]')) abrirWhatsApp('E', { produto: prod });
+  const c = e.target.closest('[data-compartilhar]');
+  if (c) { const r = await compartilhar(document.title, location.origin + location.pathname); if (r === 'copiado') { c.textContent = 'Link copiado'; setTimeout(() => (c.textContent = 'Compartilhar'), 2000); } evento('compartilhar', { produto: prod.slug }); }
+  const ir = e.target.closest('[data-ir]');
+  if (ir) { const g = document.querySelector('[data-galeria]'); g.children[ir.dataset.ir].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }); document.querySelectorAll('[data-ir]').forEach(b => b.setAttribute('aria-current', b === ir)); }
+});
+// barra fixa no celular: aparece quando os botões principais saem da tela; o botão flutuante some
+const barra = document.querySelector('[data-barra-fixa]');
+const alvo = document.querySelector('.botoes');
+new IntersectionObserver(([en]) => {
+  const on = !en.isIntersecting && en.boundingClientRect.top < 0;
+  barra.classList.toggle('on', on); document.body.classList.toggle('com-barra', on);
+  barra.setAttribute('aria-hidden', !on); barra.querySelectorAll('button').forEach(b => (b.tabIndex = on ? 0 : -1));
+}).observe(alvo);
+document.dispatchEvent(new Event('kairos:pintar'));
+</script>
+</Base>

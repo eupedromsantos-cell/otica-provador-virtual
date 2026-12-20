@@ -1,0 +1,46 @@
+{
+ "servicos": [
+  {
+   "slug": "manutencao",
+   "nome": "Manutenção dos seus óculos",
+   "texto": "Troca de plaquetas, troca de ponteira, troca e ajuste de parafusos e regulagem da armação.",
+   "itens": [
+    "Troca de plaquetas",
+    "Troca de ponteira",
+    "Troca e ajuste de parafusos",
+    "Regulagem da armação"
+   ]
+  },
+  {
+   "slug": "experiencia-kairos",
+   "nome": "Experiência Kairós",
+   "texto": "As lentes são feitas com medidas personalizadas, tiradas com equipamento digital na loja, para mais conforto e uma adaptação mais fácil.",
+   "imagem": "/img/lensor.jpg"
+  },
+  {
+   "slug": "adaptacao",
+   "nome": "Garantia de adaptação",
+   "texto": "Se precisar ajustar as lentes, a troca por adaptação pode ser feita em até 90 dias, mediante uma segunda receita."
+  },
+  {
+   "slug": "receita",
+   "nome": "Sua receita guardada",
+   "texto": "Guardamos uma cópia da sua receita por 5 anos. Perdeu a sua? A gente resolve."
+  },
+  {
+   "slug": "transitions",
+   "nome": "Lentes Transitions",
+   "texto": "Claras em lugares fechados e escuras ao ar livre, com proteção contra raios UV."
+  },
+  {
+   "slug": "infantil",
+   "nome": "Óculos infantil",
+   "texto": "Armações para crianças e lentes específicas para a miopia infantil. Pergunte qual é a melhor opção para o seu filho."
+  },
+  {
+   "slug": "relogios",
+   "nome": "Relógios",
+   "texto": "Technos, Orient e outras marcas para presentear ou usar todo dia."
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import { produtos } from '../data/produtos.json';
+
+const tipos = [['', 'Tudo'], ['grau', 'Óculos de grau'], ['sol', 'Óculos de sol'], ['relogio', 'Relógios']];
+const nomesFormato = { redondo: 'Redondo', quadrado: 'Quadrado', gatinho: 'Gatinho', aviador: 'Aviador', retangular: 'Retangular', hexagonal: 'Hexagonal' };
+const reais = produtos.filter(p => !p.exemplo);
+const formatos = Object.entries(nomesFormato).filter(([f]) => reais.some(p => p.formato === f));
+const marcas = [...new Set(produtos.filter(p => !p.exemplo).map(p => p.marca))].sort();
+const lista = reais;
+---
+<Base titulo="Catálogo" descricao="Armações de grau, óculos de sol e relógios da Ótica Kairós em Esteio. Experimente no rosto e fale com a loja pelo WhatsApp." pagina="catalogo">
+<style>
+.topo{padding-top:40px;padding-bottom:8px}
+.topo p{color:var(--cinza);margin-top:10px;max-width:40em}
+.filtros{position:sticky;top:70px;z-index:5;background:var(--papel);border-bottom:1px solid var(--linha);padding:12px 0}
+.linha{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:thin}
+.linha .chip{flex:none}
+.linha+.linha{margin-top:4px}
+@media(min-width:900px){.linha{flex-wrap:wrap;overflow:visible}}
+.linha .rot{flex:none;align-self:center;font-size:13px;color:var(--cinza);margin-right:4px}
+.cont{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:20px 0}
+.cont span{color:var(--cinza);font-size:15px}
+.grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 20px;padding-bottom:72px}
+@media(max-width:1000px){.grade{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}}
+.vazio{padding:40px 0 80px;display:grid;gap:14px;justify-items:start}
+.vazio h2{font-size:28px}
+.ajuda{border-top:1px solid var(--linha);padding:40px 0 72px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+.ajuda h2{font-size:28px;max-width:20em}
+</style>
+<div class="w topo">
+  <h1 data-titulo>Catálogo</h1>
+  <p>Valores, cores e disponibilidade mudam com o estoque: confirme pelo WhatsApp. A loja tem mais modelos do que os que estão aqui.</p>
+</div>
+<div class="filtros">
+  <div class="w">
+    <div class="linha" role="group" aria-label="Tipo">
+      {tipos.map(([v, n]) => <button type="button" class="chip" data-filtro="tipo" data-valor={v} aria-pressed={v === '' ? 'true' : 'false'}>{n}</button>)}
+    </div>
+    <div class="linha" role="group" aria-label="Formato e marca">
+      <span class="rot">Formato</span>
+      {formatos.map(([v, n]) => <button type="button" class="chip" data-filtro="formato" data-valor={v} aria-pressed="false">{n}</button>)}
+      <span class="rot">Marca</span>
+      {marcas.map(m => <button type="button" class="chip" data-filtro="marca" data-valor={m} aria-pressed="false">{m}</button>)}
+      <button type="button" class="chip" data-filtro="3d" data-valor="1" aria-pressed="false">Dá para experimentar</button>
+    </div>
+  </div>
+</div>
+<div class="w">
+  <div class="cont"><span data-contagem>{lista.length} itens</span><button type="button" class="chip" data-limpar hidden>Limpar filtros</button></div>
+  <div class="grade" data-grade>{lista.map((p, i) => <Card p={p} prioridade={i < 4} />)}</div>
+  <div class="vazio" data-vazio hidden>
+    <h2>Nenhum item com esses filtros</h2>
+    <p class="nota">A loja tem mais modelos do que o site. Pergunte pelo que você procura.</p>
+    <button type="button" class="bt bt-wa" data-wa="E">Me ajude a escolher</button>
+  </div>
+  <div class="ajuda" data-ajuda>
+    <h2>Não sabe qual modelo combina com você? Nossa equipe pode ajudar!</h2>
+    <button type="button" class="bt bt-wa" data-wa="E">Me ajude a escolher</button>
+  </div>
+</div>
+
+<script>
+import { evento } from '../lib/kairos.js';
+const $$ = s => [...document.querySelectorAll(s)];
+const estado = { tipo: '', formato: '', marca: '', '3d': '' };
+const p = new URLSearchParams(location.search);
+for (const k of Object.keys(estado)) if (p.get(k)) estado[k] = p.get(k);
+const titulos = { '': 'Catálogo', grau: 'Óculos de grau', sol: 'Óculos de sol', relogio: 'Relógios' };
+
+function aplicar(registrar) {
+  let n = 0;
+  $$('[data-grade] .card').forEach(c => {
+    const ok = (!estado.tipo || c.dataset.tipo === estado.tipo) && (!estado.formato || c.dataset.formato === estado.formato) && (!estado.marca || c.dataset.marca === estado.marca) && (!estado['3d'] || c.dataset['3d'] === '1');
+    c.hidden = !ok; if (ok) n++;
+  });
+  $$('[data-filtro]').forEach(b => b.setAttribute('aria-pressed', estado[b.dataset.filtro] === b.dataset.valor));
+  document.querySelector('[data-contagem]').textContent = n === 1 ? '1 item' : n + ' itens';
+  document.querySelector('[data-vazio]').hidden = n > 0;
+  document.querySelector('[data-ajuda]').hidden = n === 0;
+  document.querySelector('[data-limpar]').hidden = !Object.values(estado).some(Boolean);
+  document.querySelector('[data-titulo]').textContent = titulos[estado.tipo] || 'Catálogo';
+  const q = new URLSearchParams(Object.entries(estado).filter(([, v]) => v));
+  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+  if (registrar) evento('filtro', estado);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-filtro]');
+  if (b) { const k = b.dataset.filtro; estado[k] = estado[k] === b.dataset.valor && k !== 'tipo' ? '' : b.dataset.valor; aplicar(true); }
+  if (e.target.closest('[data-limpar]')) { for (const k in estado) estado[k] = ''; aplicar(true); }
+});
+aplicar(false);
+</script>
+</Base>

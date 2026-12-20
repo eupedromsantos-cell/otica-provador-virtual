@@ -1,0 +1,21 @@
+---
+// Ícones de linha dos formatos de armação (desenho próprio).
+interface Props { f: string }
+const { f } = Astro.props;
+const lente = {
+  redondo: 'M4 12a7 7 0 1 0 14 0a7 7 0 1 0 -14 0',
+  quadrado: 'M4 6h14v12H4z',
+  gatinho: 'M3 7c5-1 11-1 16 1l-2 8c-1 2-11 2-12 0z',
+  aviador: 'M4 7h14c1 4-1 10-6 10S3 11 4 7z',
+  retangular: 'M3 8h16v8H3z',
+  hexagonal: 'M5 6h12l3 6-3 6H5l-3-6z',
+}[f] || 'M4 12a7 7 0 1 0 14 0a7 7 0 1 0 -14 0';
+---
+<svg class="formato" viewBox="0 0 48 24" aria-hidden="true">
+  <path d={lente} />
+  <path d={lente} transform="translate(26 0)" />
+  <path d="M19 11c3-1.5 6-1.5 9 0" />
+</svg>
+<style>
+.formato{width:64px;height:32px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round}
+</style>

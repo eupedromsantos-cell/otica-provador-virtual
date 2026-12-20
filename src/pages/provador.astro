@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Provador from '../components/Provador.astro';
+import { produtos } from '../data/produtos.json';
+const modelos = [...produtos.filter(p => p.modelo3d && !p.exemplo), ...produtos.filter(p => p.modelo3d && p.exemplo)];
+---
+<Base titulo="Provador virtual" descricao="Experimente as armações da Ótica Kairós no seu rosto pela câmera do celular ou com uma foto." pagina="provador">
+<style>
+.pg{padding:40px 0 80px}
+.pg .w{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:40px;align-items:start}
+.pg p{color:var(--cinza);margin-top:14px}
+.pg ol{color:var(--cinza);padding-left:20px;margin:18px 0 0;display:grid;gap:6px}
+@media(max-width:860px){.pg .w{grid-template-columns:minmax(0,1fr);gap:20px}}
+</style>
+<section class="pg">
+  <div class="w">
+    <div>
+      <h1>Provador virtual</h1>
+      <p>Veja as armações no seu rosto antes de vir à loja. Os modelos marcados como exemplo servem só para testar.</p>
+      <ol>
+        <li>Ligue a câmera ou escolha uma foto de frente.</li>
+        <li>Troque de armação embaixo da imagem.</li>
+        <li>Tire uma foto e compartilhe com quem ajuda você a decidir.</li>
+      </ol>
+    </div>
+    <Provador modelos={modelos} />
+  </div>
+</section>
+</Base>

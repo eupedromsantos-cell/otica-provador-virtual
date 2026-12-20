@@ -1,0 +1,19 @@
+{
+  "name": "otica-kairos",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/archivo": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
+    "@mediapipe/tasks-vision": "0.10.14",
+    "astro": "^5.18.2",
+    "three": "0.170.0"
+  },
+  "private": true,
+  "type": "module"
+}

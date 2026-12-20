@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import loja from '../data/loja.json';
+---
+<Base titulo="A loja" descricao={`${loja.nome}: ${loja.endereco}, ${loja.bairroCidade}. Horários, telefone, WhatsApp e como chegar.`} pagina="loja">
+<style>
+.lj .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;padding-top:48px;padding-bottom:80px;align-items:start}
+.lj p.intro{color:var(--cinza);font-size:18px;margin:14px 0 28px;max-width:30em}
+.lj dl{margin:0 0 28px;display:grid;gap:18px}
+.lj dt{font-size:13px;color:var(--cinza)}
+.lj dd{margin:0;font-size:18px}
+.lj dd a{text-underline-offset:3px}
+.hor{display:grid;gap:8px;margin-top:4px}
+.hor div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--linha);padding-bottom:8px;font-size:17px}
+.acao{display:flex;flex-wrap:wrap;gap:12px}
+.fotos{display:grid;gap:12px}
+.fotos img{width:100%;object-fit:cover}
+.fotos img:first-child{aspect-ratio:4/5}
+@media(max-width:860px){.lj .w{grid-template-columns:minmax(0,1fr)}.fotos img:first-child{aspect-ratio:4/3}}
+</style>
+<section class="lj">
+  <div class="w">
+    <div>
+      <h1>A loja</h1>
+      <p class="intro">{loja.descricao} Venha provar as armações com calma e conversar com a equipe.</p>
+      <dl>
+        <div><dt>Endereço</dt><dd>{loja.endereco}<br>{loja.bairroCidade}</dd></div>
+        <div><dt>Agora</dt><dd data-status></dd></div>
+        <div><dt>Horário</dt><dd class="hor">{loja.horarios.map(h => <div><span>{h.dias}</span><span>{h.faixas}</span></div>)}</dd></div>
+        <div><dt>Telefone</dt><dd><a href={`tel:${loja.telefoneLink}`}>{loja.telefone}</a></dd></div>
+        <div><dt>WhatsApp</dt><dd>{loja.whatsappTexto}</dd></div>
+        <div><dt>Instagram</dt><dd><a href={`https://www.instagram.com/${loja.instagram}/`} target="_blank" rel="noopener">@{loja.instagram}</a></dd></div>
+      </dl>
+      <div class="acao">
+        <a class="bt bt-pri" href={loja.mapsUrl} target="_blank" rel="noopener">Como chegar</a>
+        <button class="bt bt-wa" type="button" data-abrir-duvidas>Falar no WhatsApp</button>
+      </div>
+    </div>
+    <div class="fotos">
+      <img src="/img/loja.jpg" alt="Paredes de armações dentro da Ótica Kairós">
+      <img src="/img/lensor.jpg" alt="Equipamento de medição digital de lentes na loja" loading="lazy">
+    </div>
+  </div>
+</section>
+</Base>

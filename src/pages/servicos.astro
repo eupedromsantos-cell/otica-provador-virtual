@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import { servicos } from '../data/servicos.json';
+---
+<Base titulo="Serviços" descricao="Manutenção e ajuste de óculos, medidas digitais das lentes, garantia de adaptação e mais na Ótica Kairós, em Esteio." pagina="servicos">
+<style>
+.topo{padding:48px 0 40px;border-bottom:1px solid var(--linha)}
+.topo .w{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+.topo p{color:var(--cinza);margin-top:14px;font-size:18px;max-width:32em}
+.topo .acao{display:grid;gap:10px;justify-items:start}
+.lista{padding-top:24px;padding-bottom:80px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:24px 40px;padding:32px 0;border-bottom:1px solid var(--linha);align-items:start}
+.item p{color:var(--cinza)}
+.item ul{margin:12px 0 0;padding-left:18px;color:var(--cinza)}
+.item img{grid-column:1/-1;width:100%;max-height:320px;object-fit:cover}
+.item .bt{min-height:44px;font-size:14px;white-space:nowrap}
+@media(max-width:800px){.topo .w,.item{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="topo">
+  <div class="w">
+    <div>
+      <h1>Seus óculos bem cuidados</h1>
+      <p>Ajuste, conserto e orientação sobre lentes. Escolha o serviço e fale com a loja: a mensagem já sai pronta.</p>
+    </div>
+    <div class="acao">
+      <button class="bt bt-pri" type="button" data-wa="C">PRECISO DE AJUDA COM MEUS ÓCULOS</button>
+      <p class="nota" data-fora-horario hidden></p>
+    </div>
+  </div>
+</section>
+<div class="w lista">
+  {servicos.map(s => (
+    <section class="item" id={s.slug}>
+      <h2 style="font-size:28px">{s.nome}</h2>
+      <div>
+        <p>{s.texto}</p>
+        {s.itens && <ul>{s.itens.map(i => <li>{i}</li>)}</ul>}
+      </div>
+      {s.slug === 'manutencao'
+        ? <button class="bt bt-linha" type="button" data-wa="C" data-servico="manutenção">Preciso de manutenção</button>
+        : <button class="bt bt-linha" type="button" data-wa="servico" data-servico={s.nome}>Falar sobre isso</button>}
+      {s.imagem && <img src={s.imagem} alt={s.nome} loading="lazy">}
+    </section>
+  ))}
+</div>
+</Base>

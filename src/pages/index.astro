@@ -1,0 +1,175 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import Formato from '../components/Formato.astro';
+import loja from '../data/loja.json';
+import { produtos } from '../data/produtos.json';
+import { servicos } from '../data/servicos.json';
+
+const destaques = produtos.filter(p => p.destaque && !p.exemplo).slice(0, 4);
+const formatos = [['redondo', 'Redondo'], ['quadrado', 'Quadrado'], ['gatinho', 'Gatinho'], ['aviador', 'Aviador'], ['retangular', 'Retangular'], ['hexagonal', 'Hexagonal']].filter(([f]) => produtos.some(p => !p.exemplo && p.formato === f));
+const passos = [
+  ['Escolha a armação', 'Navegue pelo catálogo, experimente no rosto pela câmera e separe até 3 favoritas.'],
+  ['Mande a receita', 'Envie uma foto da receita pelo WhatsApp. Se não tiver, a gente orienta.'],
+  ['Receba o orçamento', 'Indicamos as lentes certas para o seu grau e passamos o valor completo.'],
+  ['Prove e retire na loja', 'Combine pelo WhatsApp e venha experimentar as armações em Esteio.'],
+];
+---
+<Base titulo={loja.nome} pagina="inicio">
+
+<style>
+.hero{border-bottom:1px solid var(--linha)}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:center;padding-top:56px;padding-bottom:56px}
+.hero h1 em{font-style:italic;color:var(--verm)}
+.hero p{font-size:18px;color:var(--cinza);margin:20px 0 28px;max-width:30em}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px}
+.hero-foto{position:relative}
+.hero-foto img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.hero-foto figcaption{position:absolute;left:0;bottom:0;background:var(--papel);padding:10px 14px 0 0;font-size:14px;color:var(--cinza)}
+@media(max-width:860px){.hero .w{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:28px}.hero-foto{order:-1;margin:0 -20px}.hero-foto figcaption{left:20px}}
+</style>
+<section class="hero">
+  <div class="w">
+    <div>
+      <h1>Escolha com calma. <em>Prove no rosto.</em> Fale com a gente.</h1>
+      <p>Óculos de grau, de sol, lentes e relógios na Ótica Kairós, em Esteio. Veja as armações pelo celular, experimente pela câmera e chame no WhatsApp quando quiser.</p>
+      <div class="hero-cta">
+        <a class="bt bt-pri" href="/catalogo/">Ver o catálogo</a>
+        <button class="bt bt-linha" type="button" data-wa="E">Me ajude a escolher</button>
+      </div>
+    </div>
+    <figure class="hero-foto" style="margin:0">
+      <img src="/img/loja.jpg" alt="Paredes de armações dentro da Ótica Kairós" width="1170" height="1600" fetchpriority="high">
+      <figcaption>Nossa loja na Av. Presidente Vargas</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+.benef{border-bottom:1px solid var(--linha)}
+.benef .w{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.benef .w>div{padding:26px 24px 26px 0}
+.benef .w>div+div{padding-left:24px;border-left:1px solid var(--linha)}
+.benef strong{display:block;font:500 24px/1.15 var(--serif)}
+.benef span{font-size:14px;color:var(--cinza)}
+@media(max-width:860px){.benef .w{grid-template-columns:repeat(2,minmax(0,1fr))}.benef .w>div{padding:20px 12px 20px 0}.benef .w>div+div{padding-left:16px}.benef .w>div:nth-child(3){padding-left:0;border-left:0}.benef .w>div:nth-child(n+3){border-top:1px solid var(--linha)}.benef strong{font-size:21px}}
+</style>
+<section class="benef" aria-label="Condições da loja">
+  <div class="w">
+    {loja.beneficios.map(b => <div><strong>{b.titulo}</strong><span>{b.texto}</span></div>)}
+  </div>
+</section>
+
+<style>
+.formatos ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.formatos ul a{display:grid;justify-items:center;gap:10px;padding:22px 8px;text-decoration:none;border:1px solid var(--linha);font-weight:600;font-size:15px}
+.formatos ul a:hover{border-color:var(--tinta);background:#fff}
+@media(max-width:860px){.formatos ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+{formatos.length >= 3 && <section class="secao formatos">
+  <div class="w">
+    <div class="titulo-secao"><h2>Comece pelo formato</h2><a href="/catalogo/">Ver todas as armações</a></div>
+    <ul>
+      {formatos.map(([f, n]) => <li><a href={`/catalogo/?formato=${f}`}><Formato f={f} />{n}</a></li>)}
+    </ul>
+  </div>
+</section>}
+
+<style>
+.grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 20px}
+@media(max-width:1000px){.grade{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}}
+</style>
+<section class="secao" style={formatos.length >= 3 ? 'padding-top:0' : ''}>
+  <div class="w">
+    <div class="titulo-secao"><h2>Na vitrine agora</h2><a href="/catalogo/">Catálogo completo</a></div>
+    <div class="grade">{destaques.map((p, i) => <Card p={p} prioridade={i < 2} />)}</div>
+  </div>
+</section>
+
+<style>
+.provband{background:var(--tinta);color:#F1ECE4}
+.provband .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;padding-top:72px;padding-bottom:72px}
+.provband p{color:#C9C2B8;font-size:18px;margin:18px 0 28px;max-width:28em}
+.provband img{width:100%;max-width:520px;margin:0 auto;filter:drop-shadow(0 24px 30px rgba(0,0,0,.55))}
+.provband small{display:block;margin-top:14px;color:#9C958B;font-size:13px}
+@media(max-width:860px){.provband .w{grid-template-columns:minmax(0,1fr);padding-top:52px;padding-bottom:52px}.provband img{order:-1;max-width:320px}}
+</style>
+<section class="provband">
+  <div class="w">
+    <div>
+      <h2>Experimente as armações no seu rosto, pela câmera do celular</h2>
+      <p>Mexa a cabeça e veja os óculos acompanhando. Tire uma foto e mande para quem ajuda você a decidir.</p>
+      <a class="bt bt-pri" href="/provador/">Abrir o provador</a>
+      <small>A imagem é processada no seu aparelho e não é enviada para ninguém.</small>
+    </div>
+    <img src="/modelos/ax4124su.png" alt="Óculos de sol Armani Exchange AX4124SU" width="900" height="400" loading="lazy">
+  </div>
+</section>
+
+<style>
+.passos ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;counter-reset:p}
+.passos li{counter-increment:p;border-top:2px solid var(--tinta);padding-top:18px}
+.passos li::before{content:counter(p);font:500 40px/1 var(--serif);color:var(--verm);display:block;margin-bottom:12px}
+.passos strong{display:block;font-size:18px;margin-bottom:6px}
+.passos span{color:var(--cinza);font-size:15px}
+.passos .acao{margin-top:36px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+@media(max-width:860px){.passos ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.passos ol{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="secao passos">
+  <div class="w">
+    <div class="titulo-secao"><h2>Como fazer seus óculos de grau</h2></div>
+    <ol>{passos.map(([t, d]) => <li><strong>{t}</strong><span>{d}</span></li>)}</ol>
+    <div class="acao">
+      <button class="bt bt-wa" type="button" data-wa="receita">Mandar minha receita no WhatsApp</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.serv{background:#fff;border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)}
+.serv-lista{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.serv-lista div{padding:4px 28px 4px 0}
+.serv-lista div+div{padding-left:28px;border-left:1px solid var(--linha)}
+.serv-lista h3{margin-bottom:8px}
+.serv-lista p{color:var(--cinza)}
+@media(max-width:860px){.serv-lista{grid-template-columns:minmax(0,1fr);gap:24px}.serv-lista div+div{padding-left:0;border-left:0;border-top:1px solid var(--linha);padding-top:24px}}
+</style>
+<section class="secao serv">
+  <div class="w">
+    <div class="titulo-secao"><h2>Depois da compra, a gente continua perto</h2><a href="/servicos/">Todos os serviços</a></div>
+    <div class="serv-lista">
+      {servicos.slice(0, 3).map(s => <div><h3>{s.nome}</h3><p>{s.texto}</p></div>)}
+    </div>
+  </div>
+</section>
+
+<style>
+.visite .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.visite img{width:100%;aspect-ratio:1/1;object-fit:cover}
+.visite dl{margin:24px 0;display:grid;gap:14px}
+.visite dt{font-size:13px;color:var(--cinza)}
+.visite dd{margin:0;font-size:18px}
+.visite .acao{display:flex;flex-wrap:wrap;gap:12px}
+@media(max-width:860px){.visite .w{grid-template-columns:minmax(0,1fr)}.visite img{aspect-ratio:4/3}}
+</style>
+<section class="secao visite">
+  <div class="w">
+    <div>
+      <h2>Venha provar pessoalmente</h2>
+      <dl>
+        <div><dt>Endereço</dt><dd>{loja.endereco} — {loja.bairroCidade}</dd></div>
+        {loja.horarios.slice(0, 2).map(h => <div><dt>{h.dias}</dt><dd>{h.faixas}</dd></div>)}
+        <div><dt>Agora</dt><dd data-status></dd></div>
+      </dl>
+      <div class="acao">
+        <a class="bt bt-pri" href={loja.mapsUrl} target="_blank" rel="noopener">Como chegar</a>
+        <button class="bt bt-linha" type="button" data-wa="visita">Avisar que vou passar</button>
+      </div>
+    </div>
+    <img src="/img/orient-vitrine.jpg" alt="Vitrine de relógios na Ótica Kairós" loading="lazy">
+  </div>
+</section>
+
+</Base>

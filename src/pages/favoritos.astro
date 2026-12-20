@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base titulo="Meus favoritos" descricao="Suas armações favoritas da Ótica Kairós, prontas para reservar pelo WhatsApp." pagina="favoritos" naoIndexar>
+<style is:global>
+.fv{padding-top:48px;padding-bottom:80px}
+.fv>p{color:var(--cinza);margin:12px 0 32px;max-width:36em}
+.fv .lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.fv .lista li{display:grid;gap:10px;align-content:start}
+.fv .lista .foto{aspect-ratio:4/3;background:var(--papel2)}
+.fv .lista img{width:100%;height:100%;object-fit:cover}
+.fv .lista .foto.contido img{object-fit:contain;padding:10%}
+.fv .lista strong{display:block;font-size:17px}
+.fv .lista span{font-size:14px;color:var(--cinza)}
+.fv .lista button{justify-self:start;background:none;border:0;padding:6px 0;font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer;min-height:44px}
+.fv .vaga{border:1.5px dashed var(--linha);aspect-ratio:4/3;display:grid;place-items:center;text-align:center;color:var(--cinza);padding:16px;text-decoration:none}
+.fv .reserva{margin-top:44px;border-top:2px solid var(--tinta);padding-top:28px;display:grid;gap:14px;justify-items:start}
+.fv .reserva h2{font-size:clamp(28px,3.6vw,38px)}
+.fv .reserva .acoes-r{display:flex;flex-wrap:wrap;gap:10px}
+.fv .vazio{display:grid;gap:16px;justify-items:start;padding:24px 0}
+@media(max-width:700px){.fv .lista{grid-template-columns:minmax(0,1fr)}.fv .lista li{grid-template-columns:120px minmax(0,1fr);align-items:center}.fv .lista .foto{grid-row:span 3}.fv .vaga{aspect-ratio:auto;min-height:72px}.fv .lista li:has(.vaga){grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="w fv">
+  <h1>Meus favoritos</h1>
+  <p>Separe até 3 armações para experimentar na loja. A lista fica só neste aparelho, sem cadastro.</p>
+  <ul class="lista" data-lista></ul>
+  <div class="vazio" data-vazio hidden>
+    <p>Você ainda não favoritou nenhuma armação. Toque no coração de um modelo para guardar aqui.</p>
+    <a class="bt bt-pri" href="/catalogo/">Ver o catálogo</a>
+  </div>
+  <div class="reserva" data-reserva hidden>
+    <h2>Encontrou seus favoritos? Experimente pessoalmente!</h2>
+    <p class="nota">A conversa abre no WhatsApp com a lista pronta. A loja confirma se os modelos estão disponíveis.</p>
+    <div class="acoes-r">
+      <button class="bt bt-pri" type="button" data-reservar>RESERVAR MINHAS ARMAÇÕES</button>
+      <button class="bt bt-linha" type="button" data-compartilhar-lista>Compartilhar a lista</button>
+    </div>
+    <p class="nota" data-fora-horario hidden></p>
+  </div>
+</div>
+<script>
+import { favoritos, removerFavorito, aoMudarFavoritos, abrirWhatsApp, compartilhar, MAX_FAV } from '../lib/kairos.js';
+const mini = JSON.parse(document.getElementById('mini-produtos').textContent);
+const sel = () => favoritos().map(s => mini.find(p => p.slug === s)).filter(Boolean);
+function render() {
+  const l = sel();
+  const html = l.map(p => `<li>
+    <a class="foto${p.fundoBranco ? ' contido' : ''}" href="/produto/${p.slug}/"><img src="${p.foto}" alt=""></a>
+    <div><strong>${p.exemplo ? 'Exemplo' : p.marca} ${p.nome}</strong><span>${p.cor || ''}</span></div>
+    <button type="button" data-tirar="${p.slug}" aria-label="Tirar da lista: ${p.marca} ${p.nome}">Tirar da lista</button></li>`).join('');
+  const vagas = l.length ? Array.from({ length: MAX_FAV - l.length }, () => `<li><a class="vaga" href="/catalogo/">Espaço para mais uma armação</a></li>`).join('') : '';
+  document.querySelector('[data-lista]').innerHTML = html + vagas;
+  document.querySelector('[data-vazio]').hidden = l.length > 0;
+  document.querySelector('[data-reserva]').hidden = l.length === 0;
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-tirar]'); if (t) removerFavorito(t.dataset.tirar);
+  if (e.target.closest('[data-reservar]')) abrirWhatsApp('A', { produtos: sel() });
+  const c = e.target.closest('[data-compartilhar-lista]');
+  if (c) {
+    const texto = sel().map(p => `${p.exemplo ? 'Exemplo' : p.marca} ${p.nome}: ${location.origin}/produto/${p.slug}/`).join('\n');
+    try { if (navigator.share) { await navigator.share({ title: 'Meus favoritos da Ótica Kairós', text: texto }); return; } } catch (er) { if (er.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(texto); c.textContent = 'Lista copiada'; setTimeout(() => (c.textContent = 'Compartilhar a lista'), 2000); } catch {}
+  }
+});
+aoMudarFavoritos(render); render();
+</script>
+</Base>
