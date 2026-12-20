@@ -39,6 +39,7 @@ export function createTryOn(canvas, { vitrine = false } = {}) {
 
   const loader = new THREE.TextureLoader();
   let model = null;
+  let hastes = [];
 
   function shapeFrom(pts) { const s = new THREE.Shape(); pts.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])); return s; }
   function pathFrom(pts) { const s = new THREE.Path(); pts.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])); return s; }
@@ -68,7 +69,7 @@ export function createTryOn(canvas, { vitrine = false } = {}) {
 
   async function setModel(base, json) {
     const d = json;
-    glasses.clear();
+    glasses.clear(); hastes = [];
     const tex = await loader.loadAsync(base + d.frame.tex); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     const ttex = await loader.loadAsync(base + d.temple.tex); ttex.colorSpace = THREE.SRGBColorSpace; ttex.anisotropy = 8;
     const half = Math.max(...d.frame.outer.map(p => Math.abs(p[0])));
@@ -116,11 +117,20 @@ export function createTryOn(canvas, { vitrine = false } = {}) {
       g.rotation.y = -s * 0.06;              // abre um pouco pra fora, como na cabeça
       g.rotation.x = -0.17;                  // desce um pouco até a orelha
       if (s < 0) g.scale.x = -1;
-      glasses.add(g);
+      glasses.add(g); hastes.push({ g, s, y: t.hinge[1] });
     }
     model = d;
   }
 
+  // t = 1 hastes abertas, 0 dobradas para dentro (a esquerda fica por cima)
+  function abrir(t) {
+    for (const { g, s, y } of hastes) {
+      const dobra = s > 0 ? 1.5 : 1.42;
+      g.rotation.y = -s * 0.06 * t + s * dobra * (1 - t);
+      g.rotation.x = -0.17 * t;
+      g.position.y = y + (s > 0 ? -1.6 : 1.2) * (1 - t);
+    }
+  }
   let w = 1, h = 1;
   function resize(vw, vh) {
     w = vw; h = vh;
@@ -140,5 +150,5 @@ export function createTryOn(canvas, { vitrine = false } = {}) {
   function hide() { head.visible = false; }
   function setLight(lum) { renderer.toneMappingExposure = Math.max(0.6, Math.min(1.1, 0.45 + lum * 0.8)); }
   function render() { renderer.render(scene, camera); }
-  return { setModel, resize, setPose, hide, render, setLight, head, renderer, get model() { return model; } };
+  return { setModel, resize, setPose, hide, render, setLight, head, renderer, abrir, camera, get model() { return model; } };
 }

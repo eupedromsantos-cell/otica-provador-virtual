@@ -18,6 +18,7 @@ const assuntos = ['lentes', 'armações', 'marcas', 'preços', 'disponibilidade'
 const nav = [
   ['Óculos de grau', '/catalogo/?tipo=grau', 'grau'],
   ['Óculos de sol', '/catalogo/?tipo=sol', 'sol'],
+  ['Lentes', '/lentes/', 'lentes'],
   ['Relógios', '/catalogo/?tipo=relogio', 'relogio'],
   ['Provador', '/provador/', 'provador'],
   ['Serviços', '/servicos/', 'servicos'],
@@ -208,9 +209,9 @@ button{font:inherit;color:inherit}
 @media(max-width:1060px){.nav{display:none}.so-cel{display:inline-grid}.so-pc{display:none}}
 @media(max-width:600px){.faixa span:first-child{display:none}.faixa .w{justify-content:center}.wm{font-size:26px}}
 /* página inicial: cabeçalho transparente sobre a abertura */
-body[data-pagina=inicio] .faixa{display:none}
-body[data-pagina=inicio] .cab{position:fixed;left:0;right:0;background:transparent;border-color:transparent;backdrop-filter:none;transition:background .35s,border-color .35s}
-body[data-pagina=inicio] .cab.solido{background:rgba(8,8,8,.9);backdrop-filter:blur(12px);border-color:#1f1f1f}
+body:is([data-pagina=inicio],[data-pagina=armacao],[data-pagina=lentes]) .faixa{display:none}
+body:is([data-pagina=inicio],[data-pagina=armacao],[data-pagina=lentes]) .cab{position:fixed;left:0;right:0;background:transparent;border-color:transparent;backdrop-filter:none;transition:background .35s,border-color .35s}
+body:is([data-pagina=inicio],[data-pagina=armacao],[data-pagina=lentes]) .cab.solido{background:rgba(8,8,8,.9);backdrop-filter:blur(12px);border-color:#1f1f1f}
 
 .gaveta{margin:0 0 0 auto;height:100%;max-height:none;width:min(380px,90vw);border:0;padding:0;background:var(--preto);color:#fff}
 .gaveta::backdrop{background:rgba(0,0,0,.4)}
