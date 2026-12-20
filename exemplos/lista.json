@@ -1,0 +1,74 @@
+[
+ {
+  "id": "ex-quadrada-preta",
+  "marca": "Exemplo",
+  "n": "Quadrada preta",
+  "d": "Acetato preto, formato quadrado clássico. Armação de grau.",
+  "src": "exemplos/ex-quadrada-preta.png",
+  "modelo": "exemplos/ex-quadrada-preta.json",
+  "wf": 1.08
+ },
+ {
+  "id": "ex-redonda-dourada",
+  "marca": "Exemplo",
+  "n": "Redonda dourada",
+  "d": "Metal fino dourado, lente redonda. Armação de grau.",
+  "src": "exemplos/ex-redonda-dourada.png",
+  "modelo": "exemplos/ex-redonda-dourada.json",
+  "wf": 1.08
+ },
+ {
+  "id": "ex-gatinho-tartaruga",
+  "marca": "Exemplo",
+  "n": "Gatinho tartaruga",
+  "d": "Acetato tartaruga com o canto de cima puxado. Armação de grau.",
+  "src": "exemplos/ex-gatinho-tartaruga.png",
+  "modelo": "exemplos/ex-gatinho-tartaruga.json",
+  "wf": 1.08
+ },
+ {
+  "id": "ex-aviador-dourado",
+  "marca": "Exemplo",
+  "n": "Aviador dourado",
+  "d": "Metal dourado com ponte dupla e lente verde. Óculos de sol.",
+  "src": "exemplos/ex-aviador-dourado.png",
+  "modelo": "exemplos/ex-aviador-dourado.json",
+  "wf": 1.08
+ },
+ {
+  "id": "ex-hexagonal-prata",
+  "marca": "Exemplo",
+  "n": "Hexagonal prata",
+  "d": "Metal prateado, lente hexagonal moderna. Armação de grau.",
+  "src": "exemplos/ex-hexagonal-prata.png",
+  "modelo": "exemplos/ex-hexagonal-prata.json",
+  "wf": 1.08
+ },
+ {
+  "id": "ex-retangular-cristal",
+  "marca": "Exemplo",
+  "n": "Retangular cristal",
+  "d": "Acetato transparente, formato retangular discreto. Armação de grau.",
+  "src": "exemplos/ex-retangular-cristal.png",
+  "modelo": "exemplos/ex-retangular-cristal.json",
+  "wf": 1.08
+ },
+ {
+  "id": "ex-grande-vermelha",
+  "marca": "Exemplo",
+  "n": "Grande vermelha",
+  "d": "Acetato vermelho, quadrado oversized com lente fumê. Óculos de sol.",
+  "src": "exemplos/ex-grande-vermelha.png",
+  "modelo": "exemplos/ex-grande-vermelha.json",
+  "wf": 1.08
+ },
+ {
+  "id": "ex-redonda-tartaruga-sol",
+  "marca": "Exemplo",
+  "n": "Redonda tartaruga",
+  "d": "Acetato tartaruga com lente marrom. Óculos de sol.",
+  "src": "exemplos/ex-redonda-tartaruga-sol.png",
+  "modelo": "exemplos/ex-redonda-tartaruga-sol.json",
+  "wf": 1.08
+ }
+]
