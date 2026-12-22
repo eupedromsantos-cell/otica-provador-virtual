@@ -3,224 +3,104 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ótica Íris — Provador virtual</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
-<style>
-:root{color-scheme:light;--bg:#f6f4ef;--ink:#141414;--mut:#5c5c5c;--ac:#1f4bff;--card:#fff;--line:#e3dfd6}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",sans-serif;line-height:1.05;margin:0}
-a{color:inherit}
-.w{max-width:1240px;margin:0 auto;padding:0 18px}
-button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 20px;font-weight:600}
-button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-.pri{background:var(--ac);color:#fff}.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<title>Ótica Kairós</title>
+<meta name="claude:search" content="Site de demonstração da Ótica Kairós, em Esteio. A pessoa vê óculos de grau, de sol, relógios e smartwatches de frente e de lado, prova armações pela câmera, compara lentes e separa até três modelos pelo WhatsApp. Visual branco com vermelho e dourado, fotos grandes. Vitrine virtual de ótica, provador virtual.">
+<meta name="description" content="Óculos de grau, óculos de sol, lentes e relógios em Esteio. Prove pela câmera e separe até 3 modelos para experimentar na loja.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="img/logo.png">
+<link rel="preload" as="image" href="img/hero.webp">
+<link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-
-<style>
-header{position:sticky;top:0;z-index:5;background:rgba(246,244,239,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-header .w{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
-.logo{font:700 22px "Space Grotesk",sans-serif;text-decoration:none;display:flex;align-items:center;gap:8px}
-.logo span{width:26px;height:26px;border-radius:50%;border:5px solid var(--ac)}
-nav{display:flex;gap:18px;font-weight:600;font-size:15px}
-nav a{text-decoration:none}
-@media(max-width:560px){nav a:not(:last-child){display:none}}
-</style>
-<header><div class="w">
-  <a class="logo" href="#"><span></span>Ótica Íris</a>
-  <nav><a href="#colecao">Coleção</a><a href="#sobre">A loja</a><a href="#provador">Experimentar</a></nav>
+<p class="demo">Demonstração. Fotos, modelos e promoções são exemplos.</p>
+<header class="topo"><div class="w">
+  <a class="logo" href="#inicio"><img src="img/logo.png" alt="">Ótica Kairós</a>
+  <nav aria-label="Principal"><a href="#sol">Óculos de sol</a><a href="#grau">Óculos de grau</a><a href="#lentes">Lentes</a><a href="#provador">Provador</a><a href="#relogios">Relógios</a><a href="#loja">A loja</a></nav>
+  <button class="sep" type="button" id="abreSep">Separados <b>0</b></button>
 </div></header>
 
-<style>
-.hero{padding:36px 0 44px}
-.hero .w{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:36px;align-items:center}
-@media(max-width:860px){.hero .w{grid-template-columns:minmax(0,1fr)}}
-.hero h1{font-size:clamp(34px,5vw,54px)}
-.hero p{color:var(--mut);max-width:34em;font-size:17px}
-.steps{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;padding:0;list-style:none}
-.steps li{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
-.stage{position:relative;aspect-ratio:4/3;background:#111;border-radius:22px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.18)}
-.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:20px;background:radial-gradient(circle at 50% 40%,#2a3a8f,#0d1030)}
-.ovimg{width:min(70%,340px);filter:drop-shadow(0 10px 20px rgba(0,0,0,.4))}
-.ov small{opacity:.8;max-width:28em}
-.bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff}
-.bar b{font-size:15px}
-.bar button{min-height:40px;padding:0 14px;font-size:14px}
-.picker{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px 4px}
-.picker button{flex:none;scroll-snap-align:start;background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 10px;width:118px;min-height:auto;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600}
-.picker button[aria-pressed=true]{border-color:var(--ac)}
-.picker img{width:96px;height:36px;object-fit:contain}
-</style>
-<section class="hero" id="provador"><div class="w">
-  <div>
-    <h1>Experimente os óculos no seu rosto, sem sair de casa.</h1>
-    <p>Ligue a câmera e veja cada armação da loja acompanhando o seu rosto em tempo real. Troque de modelo com um toque e tire uma foto para comparar depois.</p>
-    <ul class="steps"><li>1. Ligar câmera</li><li>2. Escolher armação</li><li>3. Tirar foto</li></ul>
-  </div>
-  <div>
-    <div class="stage">
-      <video id="vid" playsinline muted></video>
-      <canvas id="gl"></canvas>
-      <div class="ov" id="ov">
-        <div id="ovArt"></div>
-        <button class="pri" id="start">Ligar câmera e experimentar</button>
-        <small id="msg">A imagem fica só no seu aparelho. Nada é gravado nem enviado.</small>
-      </div>
-      <div class="bar" id="bar" hidden>
-        <b id="now"></b>
-        <span><button class="sec" id="shot">Tirar foto</button> <button class="sec" id="stop">Desligar</button></span>
-      </div>
-    </div>
-    <div class="picker" id="picker" role="group" aria-label="Escolher armação"></div>
-  </div>
+<main id="v-home">
+<section class="hero" data-p>
+  <div class="txt"><h1>Seu próximo olhar.</h1><p class="sub">Escolha pelo celular. Experimente em Esteio.</p>
+  <div class="acoes"><a class="bt" href="#oculos">Ver modelos</a><a class="lk" href="#provador">Provar pela câmera</a></div></div>
+  <figure><img src="img/hero.webp" alt="Óculos de sol Ray-Ban redondo, armação dourada e lentes verdes" fetchpriority="high"></figure>
+</section>
+<section class="vant" aria-label="Vantagens"><ul class="w">
+  <li><b>10x sem juros</b><span>No cartão, parcela mínima de R$ 50</span></li><li><b>10% à vista</b><span>No PIX ou em dinheiro</span></li>
+  <li><b>Pronto em até 1 hora</b><span>Visão simples, com lente em estoque</span></li><li><b>Receita guardada</b><span>Uma cópia por 5 anos na loja</span></li></ul></section>
+
+<section class="faixa" aria-labelledby="h-nova">
+  <div class="w cab"><div><h2 id="h-nova">Conheça a nova coleção.</h2><p class="sub">Veja de frente, de lado e separe os que gostar.</p></div><div class="setas"><button type="button" aria-label="Anterior" data-rola="t-nova" data-d="-1"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" aria-label="Próximo" data-rola="t-nova" data-d="1"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+  <div class="trilho" id="t-nova" tabindex="0" aria-label="Nova coleção"></div>
+</section>
+
+<section class="painel p-grau" data-p>
+  <div class="tx"><h2>Óculos de grau.</h2><p class="sub">Clássicos, leves, marcantes. O seu está aqui.</p><div class="acoes" style="position:relative;z-index:2"><a class="bt" href="#grau">Ver modelos</a><a class="lk" href="#lentes">Montar minha lente</a></div></div>
+  <div class="im"><img src="img/grau.webp" alt="Armação de grau vermelha, vista de frente" loading="lazy"></div>
+</section>
+<section class="painel p-sol" data-p>
+  <img src="img/sol.webp" alt="Óculos de sol Ray-Ban Clubmaster sobre a areia" loading="lazy">
+  <div class="tx w"><h2>Óculos de sol.</h2><p class="sub">Para a praia, para a estrada e para a cidade.</p><div class="acoes"><a class="bt claro" href="#sol">Ver modelos</a><button class="lk" type="button" data-oque="pol">O que é polarizado?</button></div></div>
+</section>
+
+<section class="faixa" id="provador"><div class="w prov">
+  <div class="esq"><h2>Prove agora, no seu rosto.</h2><p class="sub">Ligue a câmera, troque de armação com um toque e tire uma foto para mostrar para quem você confia.</p>
+  <p class="pq">Sua imagem fica só no seu aparelho. Nada é gravado nem enviado.</p>
+  <a class="bt linha" target="_blank" rel="noopener" data-wa="Olá! Provei alguns óculos no site e queria ajuda para escolher. Posso mandar uma foto minha?"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.2 21.8l4.9-1.3A9.8 9.8 0 1 0 12 2.2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .3-3.2-.7a11 11 0 0 1-4.4-3.9c-.4-.6-1-1.6-1-2.7s.6-1.7.8-1.9c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6a8 8 0 0 0 1.5 1.8 7 7 0 0 0 2.1 1.3c.3.1.4.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Me ajudem a escolher</a></div>
+  <div id="prov"></div>
 </div></section>
 
-<style>
-.col{padding:56px 0;background:#fff;border-block:1px solid var(--line)}
-.col h2{font-size:clamp(28px,4vw,40px)}
-.col .sub{color:var(--mut);margin:8px 0 26px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
-.item{background:var(--bg);border-radius:20px;padding:22px 18px 18px;display:flex;flex-direction:column;gap:6px}
-.item img{width:100%;height:auto;margin:6px 0 10px}
-.item small{color:var(--mut);font-weight:600}
-.item h3{font-size:20px}
-.item p{margin:0;color:var(--mut);font-size:14px}
-.item .row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
-.item strong{font-size:19px}
-.note{font-size:13px;color:var(--mut);margin-top:18px}
-</style>
-<section class="col" id="colecao"><div class="w">
-  <h2>Coleção</h2>
-  <p class="sub">Todas as armações podem ser experimentadas na câmera.</p>
-  <div class="grid" id="grid"></div>
-  <p class="note">Foto da peça real. Preço e demais modelos: adicionar conforme o estoque da loja.</p>
+<section class="faixa cinza"><div class="w lt">
+  <div class="ad" data-ad><div class="l e"><img src="img/trans-claro.webp" alt="Óculos com a lente clara" loading="lazy"></div><div class="l d"><img src="img/trans-escuro.webp" alt="O mesmo óculos com a lente escura" loading="lazy"></div><i></i><input type="range" min="0" max="100" value="50" aria-label="Arraste para comparar lente clara e escura"><span class="a1">Dentro de casa</span><span class="a2">No sol</span></div>
+  <div class="tx"><h2>Uma lente, duas situações.</h2><p class="sub">A lente fotossensível fica clara em casa e escura no sol. Arraste para ver.</p><div class="acoes"><a class="bt" href="#lentes">Encontrar minha lente</a><a class="lk" href="#comparar">Comparar marcas</a></div></div>
 </div></section>
 
-<style>
-.about{padding:56px 0}
-.about .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
-.about h2{font-size:clamp(28px,4vw,40px);grid-column:1/-1}
-.about div div{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
-.about h3{font-size:19px;margin-bottom:6px}
-.about p{margin:0;color:var(--mut)}
-footer{background:var(--ink);color:#ddd;padding:28px 0;font-size:14px}
-footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
-</style>
-<section class="about" id="sobre"><div class="w">
-  <h2>A loja</h2>
-  <div><h3>Exame de vista</h3><p>Agende seu exame e já saia com a receita para escolher a armação.</p></div>
-  <div><h3>Lentes sob medida</h3><p>Antirreflexo, filtro de luz azul, multifocais e lentes de sol com grau.</p></div>
-  <div><h3>Visite a gente</h3><p>Endereço, horário e WhatsApp da ótica aqui (dados de exemplo).</p></div>
+<section class="orient" id="s-rel"><img src="img/orient.webp" alt="Relógio Orient em aço, na Ótica Kairós" loading="lazy"><div class="tx"><h2>Relógios também.</h2><p class="sub">Orient, Technos e smartwatches para usar ou dar de presente.</p><a class="bt claro" href="#relogios">Ver relógios</a></div></section>
+<section class="faixa" aria-label="Relógios"><div class="w cab"><h2 style="font-size:clamp(28px,3.4vw,44px)">Para cada pulso.</h2><div class="setas"><button type="button" aria-label="Anterior" data-rola="t-rel" data-d="-1"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" aria-label="Próximo" data-rola="t-rel" data-d="1"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></div><div class="trilho rel" id="t-rel" tabindex="0" aria-label="Relógios e smartwatches"></div></section>
+
+<section class="faixa cinza" id="quiz"><div class="w quiz"><div><h2>Qual combina com você?</h2><p class="sub" style="margin-top:16px">Responda 3 perguntas e veja 3 modelos para começar.</p></div><div class="q" id="q" aria-live="polite"></div></div></section>
+
+<section class="faixa"><div class="w"><div class="cab"><h2>Motivos para passar na Kairós.</h2></div><ul class="camp"><li><h3>Bandeja pronta</h3><p>Marque um horário e encontre os modelos que você escolheu já separados na mesa, com o seu nome.</p><a class="lk" target="_blank" rel="noopener" data-wa="Olá! Quero marcar um horário para experimentar óculos e encontrar minha bandeja pronta. Que horários vocês têm?">Marcar horário</a></li><li><h3>Seu óculos antigo vale desconto</h3><p>Traga o par que está na gaveta e troque por desconto no novo.</p><a class="lk" target="_blank" rel="noopener" data-wa="Olá! Tenho um óculos antigo e quero saber quanto ele vale de desconto em um novo.">Quero trocar</a></li><li><h3>Um de grau, um de sol</h3><p>Faça os dois juntos e ganhe uma condição especial no segundo par.</p><a class="lk" target="_blank" rel="noopener" data-wa="Olá! Quero fazer um óculos de grau e um de sol juntos. Qual é a condição para o segundo par?">Montar meus dois pares</a></li><li><h3>Indique e ganhem os dois</h3><p>Você indica, seu amigo compra, e os dois ganham desconto.</p><a class="lk" target="_blank" rel="noopener" data-wa="Olá! Quero indicar um amigo para a Ótica Kairós. Como funciona o desconto para os dois?">Indicar um amigo</a></li><li><h3>Ajuste e limpeza</h3><p>Óculos torto ou frouxo? Passe na loja, mesmo que tenha comprado em outro lugar.</p><a class="lk" target="_blank" rel="noopener" data-wa="Olá! Meu óculos precisa de ajuste e limpeza. Posso passar na loja?">Quero ajustar o meu</a></li><li><h3>Lista da nova coleção</h3><p>Veja os lançamentos no WhatsApp antes de chegarem à vitrine.</p><a class="lk" target="_blank" rel="noopener" data-wa="Olá! Quero entrar na lista e receber os lançamentos da nova coleção pelo WhatsApp.">Entrar na lista</a></li></ul></div></section>
+
+<section class="faixa cinza" id="loja"><div class="w loja"><img src="img/loja.webp" alt="Interior da Ótica Kairós, com a parede de armações" loading="lazy">
+  <div class="tx"><h2>Venha experimentar.</h2><p class="st" id="st"></p>
+  <dl><dt>Endereço</dt><dd>Av. Presidente Vargas, 1834<br>Centro, Esteio/RS</dd><dt>Seg. a sex.</dt><dd>9h às 12h e 13h às 18h</dd><dt>Sábado</dt><dd>9h às 12h e 13h às 16h</dd><dt>Telefone</dt><dd>(51) 3458-3507</dd><dt>WhatsApp</dt><dd>(51) 98041-8659</dd></dl>
+  <div class="acoes"><a class="bt" target="_blank" rel="noopener" data-wa="Olá! Vim pelo site da Ótica Kairós."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.2 21.8l4.9-1.3A9.8 9.8 0 1 0 12 2.2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .3-3.2-.7a11 11 0 0 1-4.4-3.9c-.4-.6-1-1.6-1-2.7s.6-1.7.8-1.9c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6a8 8 0 0 0 1.5 1.8 7 7 0 0 0 2.1 1.3c.3.1.4.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Falar com a loja</a><a class="lk" target="_blank" rel="noopener" id="mapa">Como chegar</a></div></div>
 </div></section>
-<footer><div class="w"><span>Ótica Íris · loja de exemplo</span><span>Provador virtual feito com detecção facial no navegador</span></div></footer>
+</main>
 
-<script type="module">
-import { createTryOn } from './tryon.js';
-{
-const FR = [
-  {id:'ax4124su', marca:'Armani Exchange', n:'AX4124SU', d:'Acetato verde fosco, lente espelhada rosé. Cor 8301/6H, tamanho 56□19 145.', p:'Consulte', src:'ax4124su.png', modelo:'ax4124su.json', wf:1.10},
-];
-const $ = i => document.getElementById(i);
-let cur = FR[0];
-const pic = (f, cls='') => `<img class="${cls}" src="${f.src}" alt="${f.marca} ${f.n}">`;
-$('ovArt').innerHTML = pic(FR[0], 'ovimg');
-$('picker').innerHTML = FR.map(f => `<button data-id="${f.id}" aria-pressed="${f===cur}">${pic(f)}${f.n}</button>`).join('');
-$('grid').innerHTML = FR.map(f => `<article class="item">${pic(f)}<small>${f.marca}</small><h3>${f.n}</h3><p>${f.d}</p><div class="row"><strong>${f.p}</strong><button class="pri" data-try="${f.id}">Experimentar</button></div></article>`).join('');
+<main id="v-cat" hidden>
+  <div class="w cat-top"><h1 id="cat-h">Óculos</h1><p class="sub" id="cat-s"></p></div>
+  <div class="fil"><div class="w" id="fil"></div></div>
+  <div class="w grade" id="grade"></div>
+</main>
 
-const vid = $('vid'), gl = $('gl');
-const T = createTryOn(gl);
-const cache = {};
-async function pick(id){
-  cur = FR.find(f => f.id===id) || cur;
-  document.querySelectorAll('#picker button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id===cur.id));
-  $('now').textContent = cur.marca + ' ' + cur.n;
-  cache[cur.id] ??= await fetch(cur.modelo).then(r => r.json());
-  await T.setModel('', cache[cur.id]);
-}
-$('picker').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.id); });
-$('grid').addEventListener('click', e => { const b = e.target.closest('[data-try]'); if (!b) return; pick(b.dataset.try); $('provador').scrollIntoView({behavior:'smooth'}); if (!stream) start(); });
+<main id="v-lentes" hidden>
+  <div class="w abre"><h1>A lente certa, sem complicação.</h1><p class="sub">Digite sua receita, conte como é seu dia e veja o que faz sentido para você.</p></div>
+  <section class="faixa cinza" id="receita"><div class="w rec">
+    <form id="fr"><h2 style="font-size:clamp(30px,3.4vw,44px);margin-bottom:26px">Sua receita</h2>
+      <div class="olho"><b>Olho direito</b><label class="campo">Esférico<select id="ode"><option value="-12">−12,00</option><option value="-11.75">−11,75</option><option value="-11.5">−11,50</option><option value="-11.25">−11,25</option><option value="-11.0">−11,00</option><option value="-10.75">−10,75</option><option value="-10.5">−10,50</option><option value="-10.25">−10,25</option><option value="-10.0">−10,00</option><option value="-9.75">−9,75</option><option value="-9.5">−9,50</option><option value="-9.25">−9,25</option><option value="-9.0">−9,00</option><option value="-8.75">−8,75</option><option value="-8.5">−8,50</option><option value="-8.25">−8,25</option><option value="-8.0">−8,00</option><option value="-7.75">−7,75</option><option value="-7.5">−7,50</option><option value="-7.25">−7,25</option><option value="-7.0">−7,00</option><option value="-6.75">−6,75</option><option value="-6.5">−6,50</option><option value="-6.25">−6,25</option><option value="-6.0">−6,00</option><option value="-5.75">−5,75</option><option value="-5.5">−5,50</option><option value="-5.25">−5,25</option><option value="-5.0">−5,00</option><option value="-4.75">−4,75</option><option value="-4.5">−4,50</option><option value="-4.25">−4,25</option><option value="-4.0">−4,00</option><option value="-3.75">−3,75</option><option value="-3.5">−3,50</option><option value="-3.25">−3,25</option><option value="-3.0">−3,00</option><option value="-2.75">−2,75</option><option value="-2.5">−2,50</option><option value="-2.25">−2,25</option><option value="-2.0">−2,00</option><option value="-1.75">−1,75</option><option value="-1.5">−1,50</option><option value="-1.25">−1,25</option><option value="-1.0">−1,00</option><option value="-0.75">−0,75</option><option value="-0.5">−0,50</option><option value="-0.25">−0,25</option><option value="0.0" selected>0,00</option><option value="0.25">+0,25</option><option value="0.5">+0,50</option><option value="0.75">+0,75</option><option value="1.0">+1,00</option><option value="1.25">+1,25</option><option value="1.5">+1,50</option><option value="1.75">+1,75</option><option value="2.0">+2,00</option><option value="2.25">+2,25</option><option value="2.5">+2,50</option><option value="2.75">+2,75</option><option value="3.0">+3,00</option><option value="3.25">+3,25</option><option value="3.5">+3,50</option><option value="3.75">+3,75</option><option value="4.0">+4,00</option><option value="4.25">+4,25</option><option value="4.5">+4,50</option><option value="4.75">+4,75</option><option value="5.0">+5,00</option><option value="5.25">+5,25</option><option value="5.5">+5,50</option><option value="5.75">+5,75</option><option value="6.0">+6,00</option><option value="6.25">+6,25</option><option value="6.5">+6,50</option><option value="6.75">+6,75</option><option value="7.0">+7,00</option><option value="7.25">+7,25</option><option value="7.5">+7,50</option><option value="7.75">+7,75</option><option value="8.0">+8,00</option></select></label><label class="campo">Cilíndrico<select id="odc"><option value="-6">−6,00</option><option value="-5.75">−5,75</option><option value="-5.5">−5,50</option><option value="-5.25">−5,25</option><option value="-5.0">−5,00</option><option value="-4.75">−4,75</option><option value="-4.5">−4,50</option><option value="-4.25">−4,25</option><option value="-4.0">−4,00</option><option value="-3.75">−3,75</option><option value="-3.5">−3,50</option><option value="-3.25">−3,25</option><option value="-3.0">−3,00</option><option value="-2.75">−2,75</option><option value="-2.5">−2,50</option><option value="-2.25">−2,25</option><option value="-2.0">−2,00</option><option value="-1.75">−1,75</option><option value="-1.5">−1,50</option><option value="-1.25">−1,25</option><option value="-1.0">−1,00</option><option value="-0.75">−0,75</option><option value="-0.5">−0,50</option><option value="-0.25">−0,25</option><option value="0.0" selected>0,00</option></select></label><label class="campo">Eixo<select id="odx"><option>0°</option><option>5°</option><option>10°</option><option>15°</option><option>20°</option><option>25°</option><option>30°</option><option>35°</option><option>40°</option><option>45°</option><option>50°</option><option>55°</option><option>60°</option><option>65°</option><option>70°</option><option>75°</option><option>80°</option><option>85°</option><option>90°</option><option>95°</option><option>100°</option><option>105°</option><option>110°</option><option>115°</option><option>120°</option><option>125°</option><option>130°</option><option>135°</option><option>140°</option><option>145°</option><option>150°</option><option>155°</option><option>160°</option><option>165°</option><option>170°</option><option>175°</option><option>180°</option></select></label></div><div class="olho"><b>Olho esquerdo</b><label class="campo">Esférico<select id="oee"><option value="-12">−12,00</option><option value="-11.75">−11,75</option><option value="-11.5">−11,50</option><option value="-11.25">−11,25</option><option value="-11.0">−11,00</option><option value="-10.75">−10,75</option><option value="-10.5">−10,50</option><option value="-10.25">−10,25</option><option value="-10.0">−10,00</option><option value="-9.75">−9,75</option><option value="-9.5">−9,50</option><option value="-9.25">−9,25</option><option value="-9.0">−9,00</option><option value="-8.75">−8,75</option><option value="-8.5">−8,50</option><option value="-8.25">−8,25</option><option value="-8.0">−8,00</option><option value="-7.75">−7,75</option><option value="-7.5">−7,50</option><option value="-7.25">−7,25</option><option value="-7.0">−7,00</option><option value="-6.75">−6,75</option><option value="-6.5">−6,50</option><option value="-6.25">−6,25</option><option value="-6.0">−6,00</option><option value="-5.75">−5,75</option><option value="-5.5">−5,50</option><option value="-5.25">−5,25</option><option value="-5.0">−5,00</option><option value="-4.75">−4,75</option><option value="-4.5">−4,50</option><option value="-4.25">−4,25</option><option value="-4.0">−4,00</option><option value="-3.75">−3,75</option><option value="-3.5">−3,50</option><option value="-3.25">−3,25</option><option value="-3.0">−3,00</option><option value="-2.75">−2,75</option><option value="-2.5">−2,50</option><option value="-2.25">−2,25</option><option value="-2.0">−2,00</option><option value="-1.75">−1,75</option><option value="-1.5">−1,50</option><option value="-1.25">−1,25</option><option value="-1.0">−1,00</option><option value="-0.75">−0,75</option><option value="-0.5">−0,50</option><option value="-0.25">−0,25</option><option value="0.0" selected>0,00</option><option value="0.25">+0,25</option><option value="0.5">+0,50</option><option value="0.75">+0,75</option><option value="1.0">+1,00</option><option value="1.25">+1,25</option><option value="1.5">+1,50</option><option value="1.75">+1,75</option><option value="2.0">+2,00</option><option value="2.25">+2,25</option><option value="2.5">+2,50</option><option value="2.75">+2,75</option><option value="3.0">+3,00</option><option value="3.25">+3,25</option><option value="3.5">+3,50</option><option value="3.75">+3,75</option><option value="4.0">+4,00</option><option value="4.25">+4,25</option><option value="4.5">+4,50</option><option value="4.75">+4,75</option><option value="5.0">+5,00</option><option value="5.25">+5,25</option><option value="5.5">+5,50</option><option value="5.75">+5,75</option><option value="6.0">+6,00</option><option value="6.25">+6,25</option><option value="6.5">+6,50</option><option value="6.75">+6,75</option><option value="7.0">+7,00</option><option value="7.25">+7,25</option><option value="7.5">+7,50</option><option value="7.75">+7,75</option><option value="8.0">+8,00</option></select></label><label class="campo">Cilíndrico<select id="oec"><option value="-6">−6,00</option><option value="-5.75">−5,75</option><option value="-5.5">−5,50</option><option value="-5.25">−5,25</option><option value="-5.0">−5,00</option><option value="-4.75">−4,75</option><option value="-4.5">−4,50</option><option value="-4.25">−4,25</option><option value="-4.0">−4,00</option><option value="-3.75">−3,75</option><option value="-3.5">−3,50</option><option value="-3.25">−3,25</option><option value="-3.0">−3,00</option><option value="-2.75">−2,75</option><option value="-2.5">−2,50</option><option value="-2.25">−2,25</option><option value="-2.0">−2,00</option><option value="-1.75">−1,75</option><option value="-1.5">−1,50</option><option value="-1.25">−1,25</option><option value="-1.0">−1,00</option><option value="-0.75">−0,75</option><option value="-0.5">−0,50</option><option value="-0.25">−0,25</option><option value="0.0" selected>0,00</option></select></label><label class="campo">Eixo<select id="oex"><option>0°</option><option>5°</option><option>10°</option><option>15°</option><option>20°</option><option>25°</option><option>30°</option><option>35°</option><option>40°</option><option>45°</option><option>50°</option><option>55°</option><option>60°</option><option>65°</option><option>70°</option><option>75°</option><option>80°</option><option>85°</option><option>90°</option><option>95°</option><option>100°</option><option>105°</option><option>110°</option><option>115°</option><option>120°</option><option>125°</option><option>130°</option><option>135°</option><option>140°</option><option>145°</option><option>150°</option><option>155°</option><option>160°</option><option>165°</option><option>170°</option><option>175°</option><option>180°</option></select></label></div>
+      <label class="campo" style="max-width:220px;margin-top:18px">Adição (para perto)<select id="add"><option value="0.0">Não tenho</option><option value="0.75">+0,75</option><option value="1.0">+1,00</option><option value="1.25">+1,25</option><option value="1.5">+1,50</option><option value="1.75">+1,75</option><option value="2.0">+2,00</option><option value="2.25">+2,25</option><option value="2.5">+2,50</option><option value="2.75">+2,75</option><option value="3.0">+3,00</option><option value="3.25">+3,25</option><option value="3.5">+3,50</option></select></label>
+      <fieldset><legend>Como é o seu dia?</legend><div class="usos"><button class="ch" style="background:#fff" type="button" data-uso="telas" aria-pressed="false">Muito celular e computador</button><button class="ch" style="background:#fff" type="button" data-uso="noite" aria-pressed="false">Dirijo à noite</button><button class="ch" style="background:#fff" type="button" data-uso="sol" aria-pressed="false">Entro e saio do sol</button><button class="ch" style="background:#fff" type="button" data-uso="agua" aria-pressed="false">Praia, pesca ou estrada</button><button class="ch" style="background:#fff" type="button" data-uso="esporte" aria-pressed="false">Esporte</button><button class="ch" style="background:#fff" type="button" data-uso="crianca" aria-pressed="false">É para criança</button></div></fieldset>
+      <p class="pq">Sua receita fica só nesta tela. Ela só sai daqui se você tocar em enviar no WhatsApp.</p>
+      <p style="margin-top:14px"><a class="lk" target="_blank" rel="noopener" data-wa="Olá! Quero um orçamento de lentes. Vou mandar a foto da minha receita.">Prefiro mandar a foto da receita</a></p>
+    </form>
+    <div class="sai" id="sai" aria-live="polite"></div>
+  </div></section>
+  <section class="faixa" id="oque-e"><div class="w"><h2>O que cada lente faz.</h2><div class="tabs" id="tabs" role="group" aria-label="Tratamentos"></div><div class="lt" id="efeito"></div></div></section>
+  <section class="faixa cinza" id="comparar"><div class="w"><h2>Compare lado a lado.</h2><p class="sub" style="margin:14px 0 34px">Troque as lentes e veja o que muda.</p><div class="comp" id="comp"></div><p class="pq" style="margin-top:18px">Informações dos fabricantes e de fontes do setor, consultadas em dezembro de 2026. Confirme com a equipe quais estão disponíveis na loja.</p>
+  <p style="margin-top:20px"><a class="bt" target="_blank" rel="noopener" data-wa="Olá! Estava comparando lentes no site e queria ajuda para escolher."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.2 21.8l4.9-1.3A9.8 9.8 0 1 0 12 2.2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .3-3.2-.7a11 11 0 0 1-4.4-3.9c-.4-.6-1-1.6-1-2.7s.6-1.7.8-1.9c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6a8 8 0 0 0 1.5 1.8 7 7 0 0 0 2.1 1.3c.3.1.4.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Perguntar qual vale mais a pena</a></p></div></section>
+  <section class="faixa"><div class="w faq"><h2 style="margin-bottom:30px">Dúvidas de quem está escolhendo.</h2><details><summary>Qual é a diferença entre lente fotossensível e Transitions?</summary><p>Fotossensível é o tipo de lente: clara em lugar fechado, escura no sol. Transitions é uma marca de lente fotossensível, a mais conhecida. É como lâmina de barbear e Gillette. ZEISS PhotoFusion X e Hoya Sensity são outras marcas do mesmo tipo de lente.</p></details><details><summary>Preciso de filtro de luz azul?</summary><p>Ele filtra uma parte da luz azul-violeta e deixa a lente com um leve tom quente. Muita gente gosta do conforto, mas uma revisão da Cochrane com 17 estudos indica que ele pode não reduzir o cansaço da vista no computador no curto prazo. Se a sua vista cansa, vale também conferir o grau e fazer pausas.</p></details><details><summary>Polarizado é a mesma coisa que escuro?</summary><p>Não. A lente escura só diminui a luz. A polarizada também bloqueia o brilho que reflete na água, no asfalto e no capô do carro. Um detalhe: algumas telas de celular e de painel podem parecer escuras com ela.</p></details><details><summary>Lente fotossensível escurece dentro do carro?</summary><p>A maioria escurece pouco, porque o para-brisa segura o raio ultravioleta que ativa a lente. Existem versões feitas para isso, como Transitions XTRActive e Sensity Dark.</p></details><details><summary>O que muda de uma lente 1.50 para uma 1.67?</summary><p>É o índice da lente. Quanto maior o número, menos material ela precisa para o mesmo grau, então fica mais fina. Faz diferença principalmente em grau alto.</p></details><details><summary>O que é lente multifocal?</summary><p>Uma lente só com grau para longe, meia distância e perto, sem aquela linha no meio. É indicada quando a receita tem adição. A maioria das pessoas leva alguns dias para se acostumar.</p></details></div></section>
+</main>
 
-let stream = null, lm = null, raf = 0, lastT = -1, sm = null, frames = 0;
-async function loadModel(){
-  if (lm) return lm;
-  $('msg').textContent = 'Carregando o detector de rosto…';
-  const V = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-  const { FaceLandmarker, FilesetResolver } = await import(V + '/vision_bundle.mjs');
-  const fs = await FilesetResolver.forVisionTasks(V + '/wasm');
-  const opts = d => ({ baseOptions:{ modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate:d }, runningMode:'VIDEO', numFaces:1 });
-  try { lm = await FaceLandmarker.createFromOptions(fs, opts('GPU')); }
-  catch { lm = await FaceLandmarker.createFromOptions(fs, opts('CPU')); }
-  return lm;
-}
-async function start(){
-  $('start').disabled = true;
-  try {
-    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Este navegador não libera a câmera. Abra o site pelo endereço https no Chrome ou Safari.');
-    $('msg').textContent = 'Permita o acesso à câmera…';
-    stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user', width:{ideal:1280}, height:{ideal:960} }, audio:false });
-    vid.srcObject = stream; await vid.play();
-    await Promise.all([loadModel(), pick(cur.id)]);
-    T.resize(vid.videoWidth, vid.videoHeight);
-    $('ov').hidden = true; $('bar').hidden = false;
-    loop();
-  } catch (err) {
-    stop();
-    $('msg').textContent = err.name==='NotAllowedError' ? 'A câmera foi bloqueada. Libere a permissão nas configurações do navegador e tente de novo.' : (err.message || 'Não foi possível abrir a câmera.');
-  }
-  $('start').disabled = false;
-}
-function stop(){
-  cancelAnimationFrame(raf);
-  stream?.getTracks().forEach(t => t.stop()); stream = null; sm = null; T.hide(); T.render();
-  $('ov').hidden = false; $('bar').hidden = true;
-}
+<footer><div class="w"><nav aria-label="Rodapé"><a href="#sol">Óculos de sol</a><a href="#grau">Óculos de grau</a><a href="#lentes">Lentes</a><a href="#relogios">Relógios</a><a href="#quiz">Qual combina comigo</a><a href="https://www.instagram.com/oticakaiross/" target="_blank" rel="noopener">Instagram @oticakaiross</a></nav>
+<p>Ótica Kairós, Av. Presidente Vargas, 1834, Centro, Esteio/RS.</p><p>As marcas e as fotos de produtos pertencem aos seus donos e aparecem aqui só para demonstração.</p></div></footer>
 
-const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
-const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], len3=a=>Math.hypot(a[0],a[1],a[2]), nrm=a=>mul(a,1/(len3(a)||1));
-function pose(f, w, h){
-  const v = i => [f[i].x*w, f[i].y*h, f[i].z*w];
-  const C = mul([33,133,362,263].map(v).reduce(add), .25);
-  let R = sub(v(263), v(33)); const Dd = sub(v(152), v(10));
-  let F = nrm(cross(R, Dd)); if (F[2] > 0) F = mul(F, -1);
-  R = nrm(R); const D = nrm(cross(R, F));
-  return { C, R, D, F, wpx: len3(sub(v(356), v(127))) * 1.02 };
-}
-const tiny = document.createElement('canvas'); tiny.width = 16; tiny.height = 12; const tctx = tiny.getContext('2d', { willReadFrequently:true });
-function loop(){
-  raf = requestAnimationFrame(loop);
-  if (!stream || vid.readyState < 2) return;
-  const t = performance.now(); if (t === lastT) return; lastT = t;
-  const f = lm.detectForVideo(vid, t).faceLandmarks?.[0];
-  if (f) {
-    const n = pose(f, vid.videoWidth, vid.videoHeight);
-    if (!sm) sm = n;
-    else { const k = .55; for (const key of ['C','R','D','F']) sm[key] = add(sm[key], mul(sub(n[key], sm[key]), k)); sm.wpx += (n.wpx - sm.wpx) * k;
-      sm.R = nrm(sm.R); sm.F = nrm(sm.F); sm.D = nrm(cross(sm.R, sm.F)); }
-    const mm = T.model?.mm || 143;
-    T.setPose(sm, sm.wpx * (cur.wf || 1.1) / mm);
-  } else { sm = null; T.hide(); }
-  if (++frames % 15 === 1) { // ajusta a exposição do óculos à luz do ambiente
-    tctx.drawImage(vid, 0, 0, 16, 12); const d = tctx.getImageData(0, 0, 16, 12).data; let s = 0;
-    for (let i = 0; i < d.length; i += 4) s += .2126*d[i] + .7152*d[i+1] + .0722*d[i+2];
-    T.setLight(s / (d.length/4) / 255);
-  }
-  T.render();
-}
-$('start').addEventListener('click', start);
-$('stop').addEventListener('click', stop);
-$('shot').addEventListener('click', () => {
-  const c = document.createElement('canvas'); c.width = vid.videoWidth; c.height = vid.videoHeight; const x = c.getContext('2d');
-  x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(vid, 0, 0); x.drawImage(gl, 0, 0, c.width, c.height);
-  const a = document.createElement('a'); a.href = c.toDataURL('image/jpeg', .92); a.download = 'otica-iris-' + cur.id + '.jpg'; a.click();
-});
-$('now').textContent = cur.marca + ' ' + cur.n;
-}
-</script>
-</body>
-</html>
+<button class="presente" type="button" id="presente" hidden><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-5 0-5-5-2.500-4.500C11.500 3 12 7 12 7zm0 0c5 0 5-5 2.500-4.500C12.500 3 12 7 12 7z"/></svg><span>Você ganhou uma surpresa<small>Toque para abrir</small></span></button>
+<div class="bandeja" id="bandeja" hidden></div>
+<dialog id="ficha" aria-label="Detalhes do modelo"></dialog>
+<dialog id="cupom" aria-label="Cupom surpresa"></dialog>
+<dialog id="oque" aria-label="Explicação da lente"></dialog>
+<script type="module" src="app.js"></script>
+</body></html>

@@ -1,11 +1,11 @@
 // Provador 3D: monta o óculos em 3D a partir das fotos (contornos em mm),
 // encaixa no rosto com a pose da cabeça e esconde o que fica atrás da cabeça.
-import * as THREE from 'three';
-import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js';
+import * as THREE from './vendor/three.module.min.js';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
 const V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 
-export function createTryOn(canvas) {
+export function createTryOn(canvas, { vitrine = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -26,17 +26,20 @@ export function createTryOn(canvas) {
 
   // cabeça invisível: só grava profundidade, escondendo o que fica atrás dela
   const occMat = new THREE.MeshBasicMaterial({ colorWrite: false });
+  if (!vitrine) {
   const skull = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), occMat);
   skull.scale.set(64, 98, 96); skull.position.set(0, 12, -92); skull.renderOrder = -1; head.add(skull);
   const face = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), occMat);
-  face.scale.set(58, 80, 40); face.position.set(0, -14, -30); face.renderOrder = -1; head.add(face);
+  face.scale.set(58, 80, 40); face.position.set(0, -14, -37); face.renderOrder = -1; head.add(face);
   for (const s of [-1, 1]) {   // orelhas: escondem a ponta da haste atrás delas
     const ear = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), occMat);
     ear.scale.set(9, 20, 15); ear.position.set(s * 70, -22, -94); ear.renderOrder = -1; head.add(ear);
   }
+  }
 
   const loader = new THREE.TextureLoader();
   let model = null;
+  let hastes = [];
 
   function shapeFrom(pts) { const s = new THREE.Shape(); pts.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])); return s; }
   function pathFrom(pts) { const s = new THREE.Path(); pts.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])); return s; }
@@ -66,7 +69,7 @@ export function createTryOn(canvas) {
 
   async function setModel(base, json) {
     const d = json;
-    glasses.clear();
+    glasses.clear(); hastes = [];
     const tex = await loader.loadAsync(base + d.frame.tex); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     const ttex = await loader.loadAsync(base + d.temple.tex); ttex.colorSpace = THREE.SRGBColorSpace; ttex.anisotropy = 8;
     const half = Math.max(...d.frame.outer.map(p => Math.abs(p[0])));
@@ -75,12 +78,18 @@ export function createTryOn(canvas) {
     const fs = shapeFrom(d.frame.outer); d.frame.holes.forEach(h => fs.holes.push(pathFrom(h)));
     const fg = new THREE.ExtrudeGeometry(fs, { depth: d.frame.depth, bevelEnabled: true, bevelThickness: 0.8, bevelSize: 0.6, bevelSegments: 2, curveSegments: 1 });
     fg.translate(0, 0, -d.frame.depth); uvFrame(fg, d.frame); bend(fg, d.wrap, half, d.front);
-    const capMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75, metalness: 0.0, envMapIntensity: 0.3 });
-    const sideMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(d.frame.side).multiplyScalar(0.7), roughness: 0.8, envMapIntensity: 0.3 });
+    // metal (fino e brilhante) ou acetato; opacity < 1 = acetato transparente
+    const metal = !!d.frame.metal, op = d.frame.opacity ?? 1;
+    const look = { roughness: metal ? 0.28 : 0.75, metalness: metal ? 0.95 : 0.0, envMapIntensity: metal ? 1.0 : 0.3, transparent: op < 1, opacity: op };
+    const capMat = new THREE.MeshStandardMaterial({ map: tex, ...look });
+    const sideMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(d.frame.side).multiplyScalar(metal ? 0.9 : 0.7), ...look, roughness: look.roughness + 0.05 });
     glasses.add(new THREE.Mesh(fg, [capMat, sideMat]));
 
     // lentes: espelhadas, refletem o ambiente
-    const lensMat = new THREE.MeshPhysicalMaterial({ color: d.lensColor, metalness: 0.85, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.1, transparent: true, opacity: 0.97, side: THREE.DoubleSide });
+    // lente de grau (incolor, quase invisível, só reflexo) ou lente de sol
+    const lensMat = d.lensClear
+      ? new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.9, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide })
+      : new THREE.MeshPhysicalMaterial({ color: d.lensColor, metalness: 0.85, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.1, transparent: true, opacity: 0.97, side: THREE.DoubleSide });
     d.lenses.forEach(l => {
       const lg = new THREE.ShapeGeometry(shapeFrom(l), 1);
       lg.translate(0, 0, -1.2);
@@ -96,7 +105,7 @@ export function createTryOn(canvas) {
     const t = d.temple;
     const tg = new THREE.ExtrudeGeometry(shapeFrom(t.shape), { depth: t.thick, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.4, bevelSegments: 2, curveSegments: 1 });
     uvTemple(tg, t);
-    const tMat = new THREE.MeshStandardMaterial({ map: ttex, roughness: 0.75, envMapIntensity: 0.3, side: THREE.DoubleSide });
+    const tMat = new THREE.MeshStandardMaterial({ map: ttex, ...look, side: THREE.DoubleSide });
     const hingeZ = d.front - d.wrap - d.frame.depth * 0.5;
     for (const s of [1, -1]) {
       const g = new THREE.Group();
@@ -108,11 +117,20 @@ export function createTryOn(canvas) {
       g.rotation.y = -s * 0.06;              // abre um pouco pra fora, como na cabeça
       g.rotation.x = -0.17;                  // desce um pouco até a orelha
       if (s < 0) g.scale.x = -1;
-      glasses.add(g);
+      glasses.add(g); hastes.push({ g, s, y: t.hinge[1] });
     }
     model = d;
   }
 
+  // t = 1 hastes abertas, 0 dobradas para dentro (a esquerda fica por cima)
+  function abrir(t) {
+    for (const { g, s, y } of hastes) {
+      const dobra = s > 0 ? 1.5 : 1.42;
+      g.rotation.y = -s * 0.06 * t + s * dobra * (1 - t);
+      g.rotation.x = -0.17 * t;
+      g.position.y = y + (s > 0 ? -1.6 : 1.2) * (1 - t);
+    }
+  }
   let w = 1, h = 1;
   function resize(vw, vh) {
     w = vw; h = vh;
@@ -132,5 +150,5 @@ export function createTryOn(canvas) {
   function hide() { head.visible = false; }
   function setLight(lum) { renderer.toneMappingExposure = Math.max(0.6, Math.min(1.1, 0.45 + lum * 0.8)); }
   function render() { renderer.render(scene, camera); }
-  return { setModel, resize, setPose, hide, render, setLight, get model() { return model; } };
+  return { setModel, resize, setPose, hide, render, setLight, head, renderer, abrir, camera, get model() { return model; } };
 }
